@@ -22,7 +22,9 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Component
 public class CsvCatalogReader implements CatalogReader {
@@ -54,6 +56,8 @@ public class CsvCatalogReader implements CatalogReader {
             try (CSVParser parser = FORMAT.parse(reader)) {
                 return readRows(parser, file);
             }
+        } catch (UncheckedIOException ex) {
+            throw new IOException("Greška pri čitanju fajla " + file.getFileName(), ex.getCause());
         }
     }
 
@@ -64,25 +68,31 @@ public class CsvCatalogReader implements CatalogReader {
         }
 
         List<CatalogEntry> entries = new ArrayList<>();
-        try {
-            for (CSVRecord row : parser) {
-                try {
-                    if (!row.isConsistent()) {
-                        throw new IllegalArgumentException("Pogrešan broj kolona.");
-                    }
-                    if ("MESECNI_PRESEK".equals(row.get("VRSTA_CENOVNIKA"))) {
-                        continue;
-                    }
-                    entries.add(parseEntry(row));
-                } catch (IllegalArgumentException ex) {
-                    log.warn("{}, red {} preskočen. {}", file.getFileName(), parser.getCurrentLineNumber(),
-                            ex.getMessage());
+        Set<PriceKey> seen = new HashSet<>();
+        for (CSVRecord row : parser) {
+            long line = parser.getCurrentLineNumber();
+            try {
+                if (!row.isConsistent()) {
+                    throw new IllegalArgumentException("Pogrešan broj kolona.");
                 }
+                if ("MESECNI_PRESEK".equals(row.get("VRSTA_CENOVNIKA"))) {
+                    continue;
+                }
+                CatalogEntry entry = parseEntry(row);
+                PriceKey key = new PriceKey(entry.barcode(), entry.formatName(), entry.priceDate());
+                if (!seen.add(key)) {
+                    throw new IOException(file.getFileName() + ", red " + line + ". Dupla cena za barkod "
+                            + entry.barcode() + " u formatu " + entry.formatName() + " na dan " + entry.priceDate() + ".");
+                }
+                entries.add(entry);
+            } catch (IllegalArgumentException ex) {
+                log.warn("{}, red {} preskočen. {}", file.getFileName(), line, ex.getMessage());
             }
-        } catch (UncheckedIOException ex) {
-            throw new IOException("Greška čitanja CSV-a kod reda " + parser.getCurrentLineNumber(), ex.getCause());
         }
         return entries;
+    }
+
+    private record PriceKey(String barcode, String formatName, LocalDate priceDate) {
     }
 
     private CatalogEntry parseEntry(CSVRecord row) {

@@ -58,6 +58,15 @@ class CsvCatalogReaderTest {
     }
 
     @Test
+    void duplicatePriceInTheSameFileIsAmbiguous() throws IOException {
+        Path file = Files.write(directory.resolve("test.csv"), List.of(HEADER, ROW, ROW.replace("89.99", "90.00")));
+
+        IOException error = assertThrows(IOException.class, () -> reader.read(file));
+
+        assertThat(error).hasMessageContaining("red 3").hasMessageContaining("0000040338637");
+    }
+
+    @Test
     void wrongHeaderOrUnclosedQuoteRejectsTheFile() throws IOException {
         Path file = directory.resolve("test.csv");
         Files.write(file, List.of("pogrešno;zaglavlje", ROW));
