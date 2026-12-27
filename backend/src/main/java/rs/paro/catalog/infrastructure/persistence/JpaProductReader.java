@@ -1,0 +1,60 @@
+package rs.paro.catalog.infrastructure.persistence;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+import rs.paro.catalog.application.ProductDetails;
+import rs.paro.catalog.application.ProductPage;
+import rs.paro.catalog.application.ProductPrice;
+import rs.paro.catalog.application.ProductReader;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+@Repository
+@Transactional(readOnly = true)
+class JpaProductReader implements ProductReader {
+
+    private final ProductRepository products;
+    private final DailyPriceRepository prices;
+
+    JpaProductReader(ProductRepository products, DailyPriceRepository prices) {
+        this.products = products;
+        this.prices = prices;
+    }
+
+    @Override
+    public ProductPage search(String query, int page, int size) {
+        Page<Product> result = products.search(query, PageRequest.of(page, size));
+        List<ProductDetails> items = withPrices(result.getContent());
+        return new ProductPage(items, page, size, result.getTotalElements(), result.getTotalPages());
+    }
+
+    @Override
+    public Optional<ProductDetails> findByBarcode(String barcode) {
+        return products.findById(barcode).map(product -> withPrices(List.of(product)).getFirst());
+    }
+
+    private List<ProductDetails> withPrices(List<Product> items) {
+        if (items.isEmpty()) {
+            return List.of();
+        }
+
+        // Jedan upit za cene svih proizvoda sa stranice.
+        List<String> barcodes = items.stream().map(Product::barcode).toList();
+        Map<String, List<ProductPrice>> byBarcode = new HashMap<>();
+        for (DailyPrice price : prices.findLatestPrices(barcodes)) {
+            byBarcode.computeIfAbsent(price.barcode(), key -> new ArrayList<>()).add(price.toProductPrice());
+        }
+
+        List<ProductDetails> details = new ArrayList<>();
+        for (Product product : items) {
+            details.add(product.toDetails(byBarcode.getOrDefault(product.barcode(), List.of())));
+        }
+        return details;
+    }
+}

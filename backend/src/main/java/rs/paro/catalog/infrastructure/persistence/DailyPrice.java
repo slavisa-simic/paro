@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import rs.paro.catalog.application.ProductPrice;
 import rs.paro.catalog.domain.CatalogEntry;
 
 import java.math.BigDecimal;
@@ -34,5 +35,13 @@ class DailyPrice {
         this.packagePrice = entry.price().on(entry.priceDate());
         this.downloadedOn = downloadedOn;
         this.sourceFile = sourceFile;
+    }
+
+    String barcode() {
+        return id.barcode();
+    }
+
+    ProductPrice toProductPrice() {
+        return new ProductPrice(id.formatName(), regularPrice, packagePrice, id.priceDate(), downloadedOn, sourceFile);
     }
 }

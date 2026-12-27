@@ -3,7 +3,11 @@ package rs.paro.catalog.infrastructure.persistence;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import rs.paro.catalog.application.ProductDetails;
+import rs.paro.catalog.application.ProductPrice;
 import rs.paro.catalog.domain.CatalogEntry;
+
+import java.util.List;
 
 @Entity
 @Table(name = "products")
@@ -23,5 +27,13 @@ class Product {
         name = entry.productName();
         brand = entry.brand();
         category = entry.category();
+    }
+
+    String barcode() {
+        return barcode;
+    }
+
+    ProductDetails toDetails(List<ProductPrice> prices) {
+        return new ProductDetails(barcode, name, brand, category, prices);
     }
 }
