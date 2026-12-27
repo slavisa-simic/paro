@@ -41,6 +41,14 @@ class DailyPrice {
         return id.barcode();
     }
 
+    String formatName() {
+        return id.formatName();
+    }
+
+    BigDecimal packagePrice() {
+        return packagePrice;
+    }
+
     ProductPrice toProductPrice() {
         return new ProductPrice(id.formatName(), regularPrice, packagePrice, id.priceDate(), downloadedOn, sourceFile);
     }
