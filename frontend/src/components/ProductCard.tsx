@@ -23,7 +23,7 @@ export function ProductCard({ product, basket }: { product: Product; basket: Bas
         </div>
         <h3>{item?.title ?? product.name}</h3>
         <p className="muted">
-          {item && item.size + ' · '}{offer?.formatName}
+          {item && item.size + ' · '}<span className="inline-block">{offer?.formatName}</span>
         </p>
       </Link>
       {offer ? (

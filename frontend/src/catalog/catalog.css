@@ -1,0 +1,23 @@
+.catalog {
+  display: grid;
+  grid-template-columns: clamp(245px, 23%, 330px) minmax(0, 1fr) 210px;
+  gap: 24px;
+  align-items: center;
+  padding-block: 32px;
+}
+.results { grid-column: 2 / -1; align-self: start; }
+.filter-sidebar { align-self: start; }
+.filter-trigger { display: none; }
+.catalog [data-slot="select-trigger"], .catalog .filter-trigger { min-height: 48px; }
+.filters [data-slot="checkbox"] { width: 20px; height: 20px; }
+.filters [data-state="checked"] { color: var(--color-petrol); background: var(--color-yellow); border-color: var(--color-yellow); }
+.category-name { text-transform: lowercase; }
+.category-name::first-letter { text-transform: uppercase; }
+
+@media (max-width: 1000px) {
+  .catalog { grid-template-columns: 1fr 1.6fr; gap: 14px; padding-block: 22px; }
+  .catalog h1, .catalog .search, .results { grid-column: 1 / -1; }
+  .catalog [data-slot="select-trigger"] { grid-column: 2; grid-row: 3; }
+  .filter-sidebar { display: none; }
+  .filter-trigger { display: flex; grid-column: 1; grid-row: 3; }
+}

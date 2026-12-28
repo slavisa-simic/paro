@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Header } from './components/Header'
 import { Home } from './Home'
+import { Catalog } from './catalog/Catalog'
 import { useBasket } from './useBasket'
 import './layout.css'
 
@@ -21,6 +22,7 @@ export function App() {
         {!basket.saved && <p role="alert">Pregledač ne može da sačuva korpu za sledeću posetu.</p>}
         <Routes>
           <Route path="/" element={<Home basket={basket} />} />
+          <Route path="/proizvodi" element={<Catalog basket={basket} />} />
           <Route path="*" element={
             <div className="py-16 text-center">
               <h1>Stranica nije pronađena</h1>
@@ -31,6 +33,7 @@ export function App() {
       </main>
       <footer className="page muted mt-9 border-t py-6 text-sm leading-6">
         <strong>Demo · Portal otvorenih podataka Republike Srbije</strong>
+        <p>Izvod iz cenovnika od 31.12.2026. · Preuzeto 31.12.2026. · izvod.csv</p>
         <p>Cene su po pakovanju i važe za navedeni format. Slike su ilustrativne. Stanje zaliha nije poznato.</p>
       </footer>
     </>
