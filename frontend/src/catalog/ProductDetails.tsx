@@ -34,9 +34,21 @@ export function ProductDetails({ basket }: { basket: Basket }) {
         <ArrowLeft size={20} /> {back === '/' ? 'Početna' : back === '/korpa' ? 'Moja korpa' : 'Proizvodi'}
       </Link>
       <div className="grid items-start gap-7 lg:grid-cols-[2fr_3fr] lg:gap-12">
-        <div className="relative mx-auto aspect-square w-full max-w-56 rounded-[15%_6%] bg-mint sm:max-w-80 lg:max-w-xl">
-          <ProductArt product={product} />
-        </div>
+        <figure className="mx-auto w-full max-w-56 sm:max-w-80 lg:max-w-xl">
+          <div className="product-photo relative aspect-square bg-mint p-3">
+            <ProductArt product={product} />
+          </div>
+          {product.image && (
+            <figcaption className="muted mt-3 text-center text-sm">
+              Fotografija · {product.image.sourceUrl
+                ? <a className="underline" href={product.image.sourceUrl}>{product.image.source}</a>
+                : product.image.source}
+              {product.image.source.startsWith('Open ') && (
+                <> · <a className="underline" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a> · WebP</>
+              )}
+            </figcaption>
+          )}
+        </figure>
         <section className="min-w-0">
           <p className="muted mb-2">{product.category}</p>
           <h1 className="wrap-anywhere">{product.name}</h1>

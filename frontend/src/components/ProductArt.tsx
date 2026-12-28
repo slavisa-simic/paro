@@ -1,9 +1,9 @@
+import { useState } from 'react'
 import {
   Baby, Beef, Candy, Cat, Coffee, CookingPot, Croissant, Droplet, Fish, GlassWater,
   Milk, Package, Snowflake, SprayCan, Wheat, Wine,
 } from 'lucide-react'
 import type { Product } from '@/api'
-import { featured } from '@/demo'
 
 function productIcon(product: Product) {
   const category = product.category.toLowerCase()
@@ -26,9 +26,13 @@ function productIcon(product: Product) {
 }
 
 export function ProductArt({ product }: { product: Product }) {
-  const index = featured.findIndex(item => item.barcode === product.barcode)
-  if (index >= 0) {
-    return <div aria-hidden className="product-image" style={{ backgroundPosition: index * 50 + '% center' }} />
+  const [failedUrl, setFailedUrl] = useState('')
+  const image = product.image
+  if (image && image.url !== failedUrl) {
+    return (
+      <img className="product-image" src={image.url} alt="" loading="lazy"
+        onError={() => setFailedUrl(image.url)} />
+    )
   }
   const Icon = productIcon(product)
   return (

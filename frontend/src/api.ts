@@ -14,6 +14,11 @@ export type Product = {
   name: string
   brand: string
   category: string
+  image: {
+    url: string
+    source: string
+    sourceUrl: string | null
+  } | null
   prices: Price[]
 }
 
