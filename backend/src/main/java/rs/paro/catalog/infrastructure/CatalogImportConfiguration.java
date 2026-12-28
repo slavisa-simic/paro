@@ -7,6 +7,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import rs.paro.catalog.application.CatalogReader;
 import rs.paro.catalog.application.CatalogStore;
 import rs.paro.catalog.application.ImportCatalog;
@@ -25,6 +26,7 @@ class CatalogImportConfiguration {
     }
 
     @Bean
+    @Order(1)
     @ConditionalOnProperty("paro.import.file")
     ApplicationRunner importPriceList(ImportCatalog importer,
                                       @Value("${paro.import.file}") String file,

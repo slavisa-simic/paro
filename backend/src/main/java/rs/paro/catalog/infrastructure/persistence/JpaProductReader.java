@@ -28,6 +28,11 @@ class JpaProductReader implements ProductReader {
     }
 
     @Override
+    public List<String> barcodes() {
+        return products.barcodes();
+    }
+
+    @Override
     public ProductPage search(String query, int page, int size) {
         Page<Product> result = products.search(query, PageRequest.of(page, size));
         List<ProductDetails> items = withPrices(result.getContent());

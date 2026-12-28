@@ -6,7 +6,12 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
+
 interface ProductRepository extends JpaRepository<Product, String> {
+
+    @Query("select p.barcode from Product p order by p.barcode")
+    List<String> barcodes();
 
     @Query("""
             select p from Product p
