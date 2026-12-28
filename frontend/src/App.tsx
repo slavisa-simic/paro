@@ -1,0 +1,38 @@
+import { useEffect } from 'react'
+import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import { Header } from './components/Header'
+import { Home } from './Home'
+import { useBasket } from './useBasket'
+import './layout.css'
+
+export function App() {
+  const basket = useBasket()
+  const location = useLocation()
+  const count = basket.items.reduce((sum, item) => sum + item.quantity, 0)
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [location.pathname])
+
+  return (
+    <>
+      <Header count={count} />
+      <main className="page">
+        {!basket.saved && <p role="alert">Pregledač ne može da sačuva korpu za sledeću posetu.</p>}
+        <Routes>
+          <Route path="/" element={<Home basket={basket} />} />
+          <Route path="*" element={
+            <div className="py-16 text-center">
+              <h1>Stranica nije pronađena</h1>
+              <Link className="back-link" to="/">Nazad na početnu</Link>
+            </div>
+          } />
+        </Routes>
+      </main>
+      <footer className="page muted mt-9 border-t py-6 text-sm leading-6">
+        <strong>Demo · Portal otvorenih podataka Republike Srbije</strong>
+        <p>Cene su po pakovanju i važe za navedeni format. Slike su ilustrativne. Stanje zaliha nije poznato.</p>
+      </footer>
+    </>
+  )
+}
