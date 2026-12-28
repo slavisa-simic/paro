@@ -43,13 +43,13 @@
   .hero .search { margin-block: 3%; }
 }
 @media (max-width: 860px) {
-  .hero { padding: 2% 3%; }
-  .hero .search { width: 64%; margin-block: 2.5%; }
-  .hero-bag { right: -4%; width: 46%; }
+  .hero { padding: 1.8% 3%; }
+  .hero .search { width: 62%; margin-block: 2%; }
+  .hero-bag { right: -2.5%; width: 46%; }
   .hero .search input { font-size: .94rem; }
   .hero .search label { padding-left: 4px; }
 }
-@media (max-width: 680px) {
+@media (max-width: 720px) {
   .hero { margin-top: 12%; padding: 4%; border-radius: 14px; }
   .hero h1 { font-size: 6.35vw; padding-block: 2%; }
   .hero h1 > span { display: block; }
