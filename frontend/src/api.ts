@@ -1,0 +1,59 @@
+import { useQuery } from '@tanstack/react-query'
+
+export type Price = {
+  formatName: string
+  regularPrice: number
+  packagePrice: number
+  priceDate: string
+  downloadedOn: string
+  sourceFile: string
+}
+
+export type Product = {
+  barcode: string
+  name: string
+  brand: string
+  category: string
+  prices: Price[]
+}
+
+export type BasketItem = { barcode: string; quantity: number }
+
+export type Comparison = {
+  cheapestMarket: string | null
+  results: {
+    market: string
+    total: number | null
+    missingBarcodes: string[]
+  }[]
+}
+
+export async function getProduct(barcode: string): Promise<Product | null> {
+  const response = await fetch('/api/products/' + encodeURIComponent(barcode))
+  if (response.status === 404) return null
+  if (!response.ok) throw new Error('Proizvod nije učitan.')
+  return response.json()
+}
+
+export function useProduct(barcode: string) {
+  return useQuery({
+    queryKey: ['product', barcode],
+    queryFn: () => getProduct(barcode),
+  })
+}
+
+export function useComparison(items: BasketItem[]) {
+  return useQuery<Comparison>({
+    queryKey: ['comparison', items],
+    enabled: items.length > 0,
+    queryFn: async () => {
+      const response = await fetch('/api/baskets/compare', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items }),
+      })
+      if (!response.ok) throw new Error('Poređenje nije dostupno.')
+      return response.json()
+    },
+  })
+}
