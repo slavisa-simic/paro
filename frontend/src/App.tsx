@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Header } from './components/Header'
 import { Home } from './Home'
+import { BasketPage } from './BasketPage'
 import { Catalog } from './catalog/Catalog'
 import { ProductDetails } from './catalog/ProductDetails'
 import { useBasket } from './useBasket'
@@ -25,6 +26,7 @@ export function App() {
           <Route path="/" element={<Home basket={basket} />} />
           <Route path="/proizvodi" element={<Catalog basket={basket} />} />
           <Route path="/proizvodi/:barcode" element={<ProductDetails basket={basket} />} />
+          <Route path="/korpa" element={<BasketPage basket={basket} />} />
           <Route path="*" element={
             <div className="py-16 text-center">
               <h1>Stranica nije pronađena</h1>
