@@ -11,6 +11,7 @@ frontend/test-results/
 frontend/playwright-report/
 *.log
 data/raw/
+data/images/
 
 # Dokumentacija i dizajn ostaju lokalno.
 docs/
