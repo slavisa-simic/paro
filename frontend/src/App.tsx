@@ -1,12 +1,14 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Header } from './components/Header'
 import { Home } from './Home'
 import { BasketPage } from './BasketPage'
-import { Catalog } from './catalog/Catalog'
+import { Loading } from './components/Status'
 import { ProductDetails } from './catalog/ProductDetails'
 import { useBasket } from './useBasket'
 import './layout.css'
+
+const Catalog = lazy(() => import('./catalog/Catalog'))
 
 export function App() {
   const basket = useBasket()
@@ -24,7 +26,11 @@ export function App() {
         {!basket.saved && <p role="alert">Pregledač ne može da sačuva korpu za sledeću posetu.</p>}
         <Routes>
           <Route path="/" element={<Home basket={basket} />} />
-          <Route path="/proizvodi" element={<Catalog basket={basket} />} />
+          <Route path="/proizvodi" element={
+            <Suspense fallback={<Loading />}>
+              <Catalog basket={basket} />
+            </Suspense>
+          } />
           <Route path="/proizvodi/:barcode" element={<ProductDetails basket={basket} />} />
           <Route path="/korpa" element={<BasketPage basket={basket} />} />
           <Route path="*" element={

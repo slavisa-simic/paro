@@ -13,7 +13,7 @@ import './catalog.css'
 
 const pageSize = 12
 
-export function Catalog({ basket }: { basket: Basket }) {
+export default function Catalog({ basket }: { basket: Basket }) {
   const [params, setParams] = useSearchParams()
   const query = params.get('q') ?? ''
   const products = useQuery({
