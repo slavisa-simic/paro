@@ -5,7 +5,8 @@ import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { BasketAction } from './BasketAction'
 import { isCurrent, lowestPrice, Money } from './Prices'
-import { featured, ProductArt } from './ProductArt'
+import { ProductArt } from './ProductArt'
+import { featured } from '@/demo'
 import './product.css'
 
 export function ProductCard({ product, basket }: { product: Product; basket: Basket }) {

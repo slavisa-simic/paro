@@ -1,6 +1,6 @@
 import type { Product } from '@/api'
 import { lowestPrice } from '@/components/Prices'
-import { featured } from '@/components/ProductArt'
+import { featured } from '@/demo'
 
 type Page = { items: Product[]; totalPages: number }
 

@@ -1,12 +1,7 @@
 import { House, Info, LayoutGrid, ShoppingBasket } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-
-const sources = [
-  ['Gomex doo', '68f76ce9f9a700f329626af1'],
-  ['Maxi', '68f203a18b8ba3a1d826fa77'],
-  ['UNIVEREXPORT - L', 'cenovnici-proizvoda-prema-pravilniku-o-uslovima-sadrzaju-i-nacinu-objavljivanja-cenovnika-univerexport-export-import-doo-1-'],
-]
+import { sources } from '@/demo'
 
 export function Header({ count }: { count: number }) {
   return (

@@ -3,12 +3,7 @@ import {
   Milk, Package, Snowflake, SprayCan, Wheat, Wine,
 } from 'lucide-react'
 import type { Product } from '@/api'
-
-export const featured = [
-  { barcode: '8600043032574', title: 'Plazma posna', size: '300 g' },
-  { barcode: '8606018311750', title: 'Grand Gold Strong', size: '200 g' },
-  { barcode: '8601500122135', title: 'Moja Kravica', size: 'Čokoladno mleko 1 l' },
-]
+import { featured } from '@/demo'
 
 function productIcon(product: Product) {
   const category = product.category.toLowerCase()
