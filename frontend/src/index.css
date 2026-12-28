@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/manrope";
+
+@theme {
+  --font-sans: "Manrope Variable", sans-serif;
+  --color-petrol: #092f32;
+  --color-yellow: #ffcf32;
+  --color-mint: #bfe4d5;
+  --color-background: #faf8f0;
+  --color-foreground: var(--color-petrol);
+  --color-primary: var(--color-petrol);
+  --color-primary-foreground: white;
+  --color-secondary: var(--color-yellow);
+  --color-secondary-foreground: var(--color-petrol);
+  --color-accent: #e4f5ef;
+  --color-accent-foreground: var(--color-petrol);
+  --color-muted: #f1f4f1;
+  --color-muted-foreground: #566566;
+  --color-card: white;
+  --color-card-foreground: var(--color-petrol);
+  --color-popover: white;
+  --color-popover-foreground: var(--color-petrol);
+  --color-border: #d7ddda;
+  --color-input: #bccac7;
+  --color-ring: #067c74;
+  --color-destructive: #af392c;
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  body { @apply bg-background text-foreground font-sans font-medium; }
+  h1, h2, h3, strong { font-weight: 800; line-height: 1.2; }
+  h1, h2 { letter-spacing: -0.035em; }
+  h1 { font-size: clamp(1.8rem, 3vw, 2.8rem); }
+  h2 { font-size: clamp(1.4rem, 2.35vw, 2.25rem); }
+  button, select { cursor: pointer; }
+  button:disabled { cursor: default; }
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 3px;
+}
+
+[data-slot="card"] {
+  gap: 0;
+  padding: 0;
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+[data-slot="button"] {
+  min-height: 44px;
+  font-weight: 800;
+  border-radius: 10px;
+}
+
+[data-slot="button"] svg { width: 1.28em; height: 1.28em; }
+.page { width: min(93%, 1440px); margin-inline: auto; }
+.muted { color: var(--color-muted-foreground); }
+.back-link { @apply inline-flex items-center gap-2 min-h-11 font-bold hover:underline; }
+.money { font-weight: 800; white-space: nowrap; letter-spacing: -0.035em; }
+.money small { font-size: 0.76em; }
+.action { min-height: 54px; font-size: 1.1rem; }
+
+@media (max-width: 767px) {
+  .page { width: calc(100% - 32px); }
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
