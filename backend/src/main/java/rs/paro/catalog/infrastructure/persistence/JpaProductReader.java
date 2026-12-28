@@ -8,6 +8,7 @@ import rs.paro.catalog.application.ProductDetails;
 import rs.paro.catalog.application.ProductPage;
 import rs.paro.catalog.application.ProductPrice;
 import rs.paro.catalog.application.ProductReader;
+import rs.paro.catalog.infrastructure.images.ImageIndex;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -21,10 +22,12 @@ class JpaProductReader implements ProductReader {
 
     private final ProductRepository products;
     private final DailyPriceRepository prices;
+    private final ImageIndex images;
 
-    JpaProductReader(ProductRepository products, DailyPriceRepository prices) {
+    JpaProductReader(ProductRepository products, DailyPriceRepository prices, ImageIndex images) {
         this.products = products;
         this.prices = prices;
+        this.images = images;
     }
 
     @Override
@@ -58,7 +61,8 @@ class JpaProductReader implements ProductReader {
 
         List<ProductDetails> details = new ArrayList<>();
         for (Product product : items) {
-            details.add(product.toDetails(byBarcode.getOrDefault(product.barcode(), List.of())));
+            String barcode = product.barcode();
+            details.add(product.toDetails(byBarcode.getOrDefault(barcode, List.of()), images.photo(barcode)));
         }
         return details;
     }

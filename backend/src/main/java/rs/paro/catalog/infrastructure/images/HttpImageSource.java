@@ -11,18 +11,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Optional;
-import java.util.Set;
 
 @Component
 @Profile("images")
 class HttpImageSource implements ImageSource {
-
-    private static final Set<String> HOSTS = Set.of(
-            "openfoodfacts-images.s3.eu-west-3.amazonaws.com",
-            "images.openfoodfacts.org", "images.openbeautyfacts.org",
-            "images.openpetfoodfacts.org", "images.openproductsfacts.org",
-            "static.maxi.rs"
-    );
 
     private final ImageIndex index;
     private final HttpClient client = HttpClient.newBuilder()
@@ -40,10 +32,7 @@ class HttpImageSource implements ImageSource {
         }
 
         URI uri = URI.create(url);
-        if (!"https".equals(uri.getScheme()) || uri.getHost() == null || !HOSTS.contains(uri.getHost())) {
-            throw new IOException("Nepoznat izvor fotografije.");
-        }
-        if ("static.maxi.rs".equals(uri.getHost())) {
+        if (ImageProvider.from(uri) == ImageProvider.MAXI) {
             Thread.sleep(200);
         }
         var request = HttpRequest.newBuilder(uri)

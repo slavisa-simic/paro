@@ -16,8 +16,8 @@ class ImageFiles implements ImageStorage {
 
     private final Path directory;
 
-    ImageFiles(@Value("${paro.images.directory}") Path directory) {
-        this.directory = directory;
+    ImageFiles(@Value("${paro.images.directory}") String directory) {
+        this.directory = Path.of(directory);
     }
 
     private Path file(String barcode) {

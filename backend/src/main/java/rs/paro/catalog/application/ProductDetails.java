@@ -7,6 +7,7 @@ public record ProductDetails(
         String name,
         String brand,
         String category,
+        ProductImage image,
         List<ProductPrice> prices
 ) {
 }

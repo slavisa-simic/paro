@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import rs.paro.catalog.application.ProductDetails;
+import rs.paro.catalog.application.ProductImage;
 import rs.paro.catalog.application.ProductPrice;
 import rs.paro.catalog.domain.CatalogEntry;
 
@@ -33,7 +34,7 @@ class Product {
         return barcode;
     }
 
-    ProductDetails toDetails(List<ProductPrice> prices) {
-        return new ProductDetails(barcode, name, brand, category, prices);
+    ProductDetails toDetails(List<ProductPrice> prices, ProductImage image) {
+        return new ProductDetails(barcode, name, brand, category, image, prices);
     }
 }
