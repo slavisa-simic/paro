@@ -17,17 +17,27 @@ import java.util.Optional;
 class HttpImageSource implements ImageSource {
 
     private final ImageIndex index;
+    private final OpenFactsLookup lookup;
     private final HttpClient client = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5)).build();
 
-    HttpImageSource(ImageIndex index) {
+    HttpImageSource(ImageIndex index, OpenFactsLookup lookup) {
         this.index = index;
+        this.lookup = lookup;
     }
 
     @Override
     public Optional<byte[]> download(String barcode) throws IOException, InterruptedException {
         String url = index.url(barcode);
-        if (url == null || url.isBlank()) {
+        // Prazan red znači da smo već proverili barkod i da nema fotografije.
+        if (url == null) {
+            url = lookup.findUrl(barcode);
+            if (!url.isBlank()) {
+                ImageProvider.from(URI.create(url));
+            }
+            index.remember(barcode, url);
+        }
+        if (url.isBlank()) {
             return Optional.empty();
         }
 
