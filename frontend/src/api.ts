@@ -24,8 +24,21 @@ export type Product = {
 
 export type BasketItem = { barcode: string; quantity: number }
 
+export type Purchase = {
+  market: string
+  subtotal: number
+  items: (BasketItem & { packagePrice: number; total: number })[]
+}
+
+export type ShoppingPlan = {
+  total: number
+  savings: number | null
+  purchases: Purchase[]
+}
+
 export type Comparison = {
   cheapestMarket: string | null
+  bestPlan: ShoppingPlan | null
   results: {
     market: string
     total: number | null

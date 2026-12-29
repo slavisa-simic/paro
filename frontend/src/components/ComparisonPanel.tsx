@@ -1,6 +1,6 @@
 import { ArrowRight, Check, ShoppingBasket, Tag } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import type { BasketItem, Comparison } from '@/api'
+import type { BasketItem, Comparison, Product } from '@/api'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Money } from './Prices'
@@ -11,12 +11,12 @@ type Props = {
   comparison?: Comparison
   error: boolean
   retry: () => void
-  names?: Record<string, string>
+  products?: Record<string, Product>
   home?: boolean
   addExample?: () => void
 }
 
-export function ComparisonPanel({ items, comparison, error, retry, names, home, addExample }: Props) {
+export function ComparisonPanel({ items, comparison, error, retry, products, home, addExample }: Props) {
   const results = [...(comparison?.results ?? [])].sort((a, b) =>
     (a.total ?? Infinity) - (b.total ?? Infinity)
   )
@@ -43,7 +43,7 @@ export function ComparisonPanel({ items, comparison, error, retry, names, home, 
               <div key={result.market} className={best ? 'offer best' : 'offer'}>
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <span className="flex items-center gap-2">
-                    {best && <Check className="winner" aria-label="Najpovoljnije" />}
+                    {best && <Check className="winner" aria-label="Najpovoljnije u jednoj prodavnici" />}
                     {result.market}
                   </span>
                   {result.total !== null ? <Money value={result.total} /> : <span>Nepotpuna korpa</span>}
@@ -54,15 +54,17 @@ export function ComparisonPanel({ items, comparison, error, retry, names, home, 
                   </p>
                 )}
                 {result.missingBarcodes.length > 0 && (
-                  <p className="text-sm font-medium">
-                    Nedostaje cena za {result.missingBarcodes.map(code => names?.[code] ?? code).join(', ')}
+                  <p className="text-sm font-medium wrap-anywhere">
+                    Nedostaje cena za {result.missingBarcodes.map(code => products?.[code]?.name ?? code).join(', ')}
                   </p>
                 )}
               </div>
             )
           })}
-          {!comparison.cheapestMarket && (
-            <p className="mt-4">Nijedan market nema cene za sve stavke.</p>
+          {!comparison.bestPlan ? (
+            <p className="mt-4">Nema svih cena za kupovinu u jednoj ili dve prodavnice.</p>
+          ) : !comparison.cheapestMarket && (
+            <p className="mt-4">Sve cene su poznate tek kada se kombinuju dve prodavnice.</p>
           )}
         </div>
       )}
