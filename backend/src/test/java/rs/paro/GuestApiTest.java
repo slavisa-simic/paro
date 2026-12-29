@@ -62,6 +62,9 @@ class GuestApiTest {
         api.perform(post("/api/baskets/compare").contentType(MediaType.APPLICATION_JSON).content(basket))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.cheapestMarket").value("Maxi"))
-                .andExpect(jsonPath("$.results[1].total").value(new BigDecimal("959.97")));
+                .andExpect(jsonPath("$.results[1].total").value(new BigDecimal("959.97")))
+                .andExpect(jsonPath("$.bestPlan.total").value(897.97))
+                .andExpect(jsonPath("$.bestPlan.savings").value(62.00))
+                .andExpect(jsonPath("$.bestPlan.purchases[1].items[0].barcode").value("8601500122135"));
     }
 }
