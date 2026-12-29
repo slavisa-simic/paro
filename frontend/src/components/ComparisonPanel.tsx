@@ -17,6 +17,7 @@ type Props = {
 }
 
 export function ComparisonPanel({ items, comparison, error, retry, products, home, addExample }: Props) {
+  const plan = comparison?.bestPlan
   const results = [...(comparison?.results ?? [])].sort((a, b) =>
     (a.total ?? Infinity) - (b.total ?? Infinity)
   )
@@ -61,7 +62,18 @@ export function ComparisonPanel({ items, comparison, error, retry, products, hom
               </div>
             )
           })}
-          {!comparison.bestPlan ? (
+          {home && plan?.purchases.length === 2 && (
+            <div className="mt-3 px-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                <strong>Dve prodavnice</strong>
+                <Money value={plan.total} />
+              </div>
+              {plan.savings !== null && (
+                <p className="muted mt-1 text-sm">Ušteda <Money value={plan.savings} /></p>
+              )}
+            </div>
+          )}
+          {!plan ? (
             <p className="mt-4">Nema svih cena za kupovinu u jednoj ili dve prodavnice.</p>
           ) : !comparison.cheapestMarket && (
             <p className="mt-4">Sve cene su poznate tek kada se kombinuju dve prodavnice.</p>
