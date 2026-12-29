@@ -22,7 +22,7 @@ class BasketCalculatorTest {
     ));
 
     @Test
-    void maxiHasTheCheapestDemoBasket() {
+    void comparesOneAndTwoMarketsForTheDemoBasket() {
         MarketPrices gomex = new MarketPrices("Gomex doo", Map.of(
                 BISCUITS, new BigDecimal("316.99"),
                 COFFEE, new BigDecimal("549.99"),
@@ -40,6 +40,12 @@ class BasketCalculatorTest {
         assertEquals(new BigDecimal("1076.97"), comparison.results().get(0).total().orElseThrow());
         assertEquals(new BigDecimal("959.97"), comparison.results().get(1).total().orElseThrow());
         assertEquals(new BigDecimal("1029.33"), comparison.results().get(2).total().orElseThrow());
+
+        ShoppingPlan plan = comparison.bestPlan().orElseThrow();
+        assertEquals(new BigDecimal("897.97"), plan.total());
+        assertEquals(new BigDecimal("62.00"), comparison.savings().orElseThrow());
+        assertEquals("Maxi", plan.purchases().getFirst().market());
+        assertEquals("UNIVEREXPORT - L", plan.purchases().getLast().market());
     }
 
     @Test
