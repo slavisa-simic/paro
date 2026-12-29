@@ -18,25 +18,33 @@ class HttpImageSource implements ImageSource {
 
     private final ImageIndex index;
     private final OpenFactsLookup lookup;
+    private final MaxiImageLookup maxi;
     private final HttpClient client = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5)).build();
 
-    HttpImageSource(ImageIndex index, OpenFactsLookup lookup) {
+    HttpImageSource(ImageIndex index, OpenFactsLookup lookup, MaxiImageLookup maxi) {
         this.index = index;
         this.lookup = lookup;
+        this.maxi = maxi;
     }
 
     @Override
     public Optional<byte[]> download(String barcode) throws IOException, InterruptedException {
-        String url = index.url(barcode);
-        // Prazan red znači da smo već proverili barkod i da nema fotografije.
+        String knownUrl = index.url(barcode);
+        String url = maxi.findUrl(index.maxiIdForLookup(barcode));
+        // Prazno polje znači da je barkod već proveren.
+        if (url == null && knownUrl != null) {
+            return fetch(knownUrl);
+        }
         if (url == null) {
             url = lookup.findUrl(barcode);
-            if (!url.isBlank()) {
-                ImageProvider.from(URI.create(url));
-            }
-            index.remember(barcode, url);
         }
+        var photo = fetch(url);
+        index.remember(barcode, url);
+        return photo;
+    }
+
+    private Optional<byte[]> fetch(String url) throws IOException, InterruptedException {
         if (url.isBlank()) {
             return Optional.empty();
         }

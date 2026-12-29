@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -20,7 +21,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ImageIndex {
 
     private static final CSVFormat CSV = CSVFormat.DEFAULT.builder().setDelimiter(';').get();
-    private final Map<String, String> urls = new ConcurrentHashMap<>();
+    private final Map<String, String> urls = new HashMap<>();
+    private final Map<String, String> maxiIds = new HashMap<>();
+    private final Map<String, String> localUrls = new ConcurrentHashMap<>();
     private final ImageStorage storage;
     private final Path localFile;
 
@@ -28,24 +31,32 @@ public class ImageIndex {
                @Value("${paro.images.local-index}") String localIndex) throws IOException {
         this.storage = storage;
         this.localFile = Path.of(localIndex);
-        read(Path.of(index));
-        read(localFile);
+        read(Path.of(index), urls);
+        read(localFile, localUrls);
     }
 
-    private void read(Path path) throws IOException {
+    private void read(Path path, Map<String, String> destination) throws IOException {
         if (!Files.isRegularFile(path)) {
             return;
         }
         var format = CSV.builder().setHeader().setSkipHeaderRecord(true).get();
         try (var rows = format.parse(Files.newBufferedReader(path, StandardCharsets.UTF_8))) {
             for (var row : rows) {
-                urls.put(row.get("barcode"), row.get("url"));
+                String barcode = row.get("barcode");
+                destination.put(barcode, row.get("url"));
+                if (row.isMapped("maxiId") && !row.get("maxiId").isBlank()) {
+                    maxiIds.put(barcode, row.get("maxiId"));
+                }
             }
         }
     }
 
     String url(String barcode) {
-        return urls.get(barcode);
+        return localUrls.getOrDefault(barcode, urls.get(barcode));
+    }
+
+    String maxiIdForLookup(String barcode) {
+        return localUrls.containsKey(barcode) ? null : maxiIds.get(barcode);
     }
 
     void remember(String barcode, String url) throws IOException {
@@ -58,7 +69,7 @@ public class ImageIndex {
             }
             csv.printRecord(barcode, url);
         }
-        urls.put(barcode, url);
+        localUrls.put(barcode, url);
     }
 
     public ProductImage photo(String barcode) {
@@ -66,13 +77,13 @@ public class ImageIndex {
             return null;
         }
         String path = "/images/" + barcode + ".webp";
-        String url = urls.get(barcode);
+        String url = url(barcode);
         if (url == null || url.isBlank()) {
             return new ProductImage(path, "Lokalna fotografija", null);
         }
         try {
             var provider = ImageProvider.from(URI.create(url));
-            return new ProductImage(path, provider.displayName(), provider.productUrl(barcode));
+            return new ProductImage(path, provider.displayName(), provider.productUrl(barcode, maxiIds.get(barcode)));
         } catch (IllegalArgumentException e) {
             return new ProductImage(path, "Lokalna fotografija", null);
         }

@@ -21,9 +21,9 @@ enum ImageProvider {
         return name;
     }
 
-    String productUrl(String barcode) {
+    String productUrl(String barcode, String maxiId) {
         if (this == MAXI) {
-            return "https://www.maxi.rs/";
+            return maxiId == null ? "https://www.maxi.rs/" : "https://www.maxi.rs/p/" + maxiId;
         }
         String code = barcode.startsWith("00000") ? barcode.substring(5) : barcode;
         return "https://world." + domain + "/product/" + code;
