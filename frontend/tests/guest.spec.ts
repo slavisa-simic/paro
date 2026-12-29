@@ -13,3 +13,14 @@ test('a guest can find coffee and compare the basket after a reload', async ({ p
   await expect(bestOffer).toContainText('Maxi')
   await expect(bestOffer).toContainText('429,99 RSD')
 })
+
+test('a guest can see where to buy the demo basket', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Dodaj sve u korpu' }).click()
+  await page.getByRole('link', { name: 'Uporedi korpu' }).click()
+
+  await expect(page.getByText('Ušteda 62,00 RSD')).toBeVisible()
+  await page.getByText('Detalji kupovine').click()
+  await expect(page.locator('details section').filter({ hasText: 'Maxi' })).toContainText('749,98 RSD')
+  await expect(page.locator('details section').filter({ hasText: 'UNIVEREXPORT - L' })).toContainText('147,99 RSD')
+})
