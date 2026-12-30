@@ -48,20 +48,25 @@ public class CsvCatalogReader implements CatalogReader {
 
     @Override
     public List<CatalogEntry> read(Path file) throws IOException {
+        return read(file, null, Set.of());
+    }
+
+    List<CatalogEntry> read(Path file, String formatName, Set<String> barcodes) throws IOException {
         try (BufferedReader reader = Files.newBufferedReader(file)) {
             reader.mark(1);
             if (reader.read() != '\uFEFF') {
                 reader.reset();
             }
             try (CSVParser parser = FORMAT.parse(reader)) {
-                return readRows(parser, file);
+                return readRows(parser, file, formatName, barcodes);
             }
         } catch (UncheckedIOException ex) {
             throw new IOException("Greška pri čitanju fajla " + file.getFileName(), ex.getCause());
         }
     }
 
-    private List<CatalogEntry> readRows(CSVParser parser, Path file) throws IOException {
+    private List<CatalogEntry> readRows(CSVParser parser, Path file, String formatName,
+                                        Set<String> barcodes) throws IOException {
         List<String> headers = parser.getHeaderNames();
         if (headers.size() != COLUMNS.size() || !headers.containsAll(COLUMNS)) {
             throw new IOException("Neispravno zaglavlje cenovnika u fajlu " + file.getFileName());
@@ -76,6 +81,11 @@ public class CsvCatalogReader implements CatalogReader {
                     throw new IllegalArgumentException("Pogrešan broj kolona.");
                 }
                 if ("MESECNI_PRESEK".equals(row.get("VRSTA_CENOVNIKA"))) {
+                    continue;
+                }
+                // Dnevna provera prati proizvode iz kataloga u jednom izabranom formatu.
+                if (formatName != null && (!formatName.equals(row.get("Naziv trgovca - formata"))
+                        || !barcodes.contains(row.get("Barkod proizvoda")))) {
                     continue;
                 }
                 CatalogEntry entry = parseEntry(row);

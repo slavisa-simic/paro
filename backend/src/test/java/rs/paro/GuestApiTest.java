@@ -9,14 +9,24 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import rs.paro.catalog.application.PriceListSource;
+import rs.paro.catalog.application.PriceListStore;
+import rs.paro.catalog.application.RefreshPriceList;
+import rs.paro.catalog.domain.CatalogEntry;
+import rs.paro.catalog.domain.PackagePrice;
 
 import java.math.BigDecimal;
+import java.net.URI;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
+import java.util.Set;
 
 import static org.hamcrest.Matchers.containsStringIgnoringCase;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -69,6 +79,24 @@ class GuestApiTest {
                 .andExpect(jsonPath("$.prices.length()").value(3))
                 .andExpect(jsonPath("$.prices[1].formatName").value("Maxi"))
                 .andExpect(jsonPath("$.prices[1].packagePrice").value(429.99));
+    }
+
+    @Test
+    @Transactional
+    void showsTheLastSuccessfulPriceCheck(@Autowired PriceListStore lists) throws Exception {
+        String barcode = "8606018311750";
+        var price = new PackagePrice(new BigDecimal("425.00"), null, null, null);
+        PriceListSource source = (url, format, barcodes) -> List.of(
+                new CatalogEntry(barcode, "Kafa", "Grand", "Kafa", format, LocalDate.now(catalogClock), price));
+
+        var update = new RefreshPriceList(source, lists, catalogClock);
+        update.refresh("Maxi", URI.create("https://example.com/maxi.csv"), Set.of(barcode));
+
+        api.perform(get("/api/price-lists"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[1].formatName").value("Maxi"))
+                .andExpect(jsonPath("$[1].lastSuccessfulCheck").value("2027-01-01"))
+                .andExpect(jsonPath("$[1].stale").value(false));
     }
 
     @Test
