@@ -24,3 +24,11 @@ test('a guest can see where to buy the demo basket', async ({ page }) => {
   await expect(page.locator('details section').filter({ hasText: 'Maxi' })).toContainText('749,98 RSD')
   await expect(page.locator('details section').filter({ hasText: 'UNIVEREXPORT - L' })).toContainText('147,99 RSD')
 })
+
+test('a guest can switch to the last week of coffee prices', async ({ page }) => {
+  await page.goto('/proizvodi/8606018311750')
+  await page.getByRole('tab', { name: '7 dana' }).click()
+
+  await expect(page.getByRole('tabpanel')).toContainText('od 7')
+  await expect(page.getByRole('combobox', { name: 'Format za istoriju cena' })).toContainText('Maxi')
+})
