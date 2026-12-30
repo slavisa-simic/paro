@@ -1,9 +1,14 @@
-import { House, Info, LayoutGrid, ShoppingBasket } from 'lucide-react'
+import { House, Info, LayoutGrid, ShoppingBasket, TriangleAlert } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
+import { usePriceLists } from '@/api'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { sources } from '@/demo'
+import { CheckStatus, formatDate } from './Prices'
+import { LoadError, Loading } from './Status'
 
 export function Header({ count }: { count: number }) {
+  const lists = usePriceLists()
+  const failed = lists.data?.some(list => list.failed)
   return (
     <header className="bg-white">
       <div className="page topbar">
@@ -16,21 +21,39 @@ export function Header({ count }: { count: number }) {
           </NavLink>
         </nav>
         <Sheet>
-          <SheetTrigger className="demo-info"><Info size={19} /> Demo <span>· O cenama</span></SheetTrigger>
-          <SheetContent className="overflow-y-auto p-6">
+          <SheetTrigger className="demo-info" aria-label="Demo · O cenama">
+            {failed ? <TriangleAlert size={19} /> : <Info size={19} />} Demo <span>· O cenama</span>
+          </SheetTrigger>
+          <SheetContent className="w-[90%] overflow-y-auto p-6 sm:max-w-md">
             <SheetHeader className="p-0 pt-6">
               <SheetTitle className="text-2xl">O cenama</SheetTitle>
               <SheetDescription className="text-base">
-                Paro koristi demo izvod sa Portala otvorenih podataka Republike Srbije.
-                Cenovnici za 31.12.2026. preuzeti su 31.12.2026. i sačuvani u fajlu izvod.csv.
+                Paro prati demo izbor proizvoda iz cenovnika sa Portala otvorenih podataka Republike Srbije.
               </SheetDescription>
             </SheetHeader>
-            <h3>Izvori po formatu</h3>
-            {sources.map(([format, slug]) => (
-              <a key={format} className="font-bold underline" href={'https://data.gov.rs/sr/datasets/' + slug + '/'}>
-                {format}
-              </a>
-            ))}
+            {lists.isPending && <Loading />}
+            {lists.isError && <LoadError retry={lists.refetch} />}
+            {lists.data?.map(list => {
+              const slug = sources.find(([format]) => format === list.formatName)?.[1]
+              return (
+                <section key={list.formatName} className="border-t pt-4 text-sm leading-6 wrap-anywhere">
+                  <h3 className="mb-1 text-lg">
+                    {slug ? <a className="underline" href={'https://data.gov.rs/sr/datasets/' + slug + '/'}>
+                      {list.formatName}
+                    </a> : list.formatName}
+                  </h3>
+                  {list.priceDate && list.downloadedOn ? (
+                    <>
+                      <p>{list.sourceFile}</p>
+                      <p>Cenovnik od {formatDate(list.priceDate)} · Preuzeto {formatDate(list.downloadedOn)}</p>
+                      {list.stale && <p className="font-bold text-amber-900">Cenovnik nije od danas.</p>}
+                    </>
+                  ) : <p>Cenovnik nije dostupan.</p>}
+                  <CheckStatus list={list} />
+                </section>
+              )
+            })}
+            {lists.data?.length === 0 && <p>Još nema cenovnika.</p>}
             <p>Cena pakovanja može da se razlikuje po prodavnici. Ne znamo da li je proizvod na stanju.</p>
             <p>Korpa gosta se čuva samo u ovom pregledaču.</p>
           </SheetContent>

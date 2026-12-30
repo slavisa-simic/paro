@@ -9,6 +9,28 @@ export type Price = {
   sourceFile: string
 }
 
+export type PriceListStatus = {
+  formatName: string
+  priceDate: string | null
+  downloadedOn: string | null
+  sourceFile: string | null
+  lastCheckedOn: string | null
+  lastSuccessfulCheck: string | null
+  failed: boolean
+  stale: boolean
+}
+
+export function usePriceLists() {
+  return useQuery<PriceListStatus[]>({
+    queryKey: ['price-lists'],
+    queryFn: async () => {
+      const response = await fetch('/api/price-lists')
+      if (!response.ok) throw new Error('Provere cenovnika nisu dostupne.')
+      return response.json()
+    },
+  })
+}
+
 export type Product = {
   barcode: string
   name: string

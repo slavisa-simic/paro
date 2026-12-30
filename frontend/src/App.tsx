@@ -43,7 +43,7 @@ export function App() {
       </main>
       <footer className="page muted mt-9 border-t py-6 text-sm leading-6">
         <strong>Demo · Portal otvorenih podataka Republike Srbije</strong>
-        <p>Izvod iz cenovnika od 31.12.2026. · Preuzeto 31.12.2026. · izvod.csv</p>
+        <p>Datume cenovnika, preuzimanja i provere pogledaj u odeljku „O cenama“.</p>
         <p>Cene su po pakovanju i važe za navedeni format. Izgled pakovanja može da se razlikuje. Stanje zaliha nije poznato.</p>
         <p>Fotografije iz baza Open Food Facts i srodnih projekata · <a className="underline" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>. Izvor je naveden na stranici proizvoda.</p>
       </footer>
