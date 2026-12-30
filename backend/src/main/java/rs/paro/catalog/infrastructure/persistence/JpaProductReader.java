@@ -10,6 +10,7 @@ import rs.paro.catalog.application.ProductPrice;
 import rs.paro.catalog.application.ProductReader;
 import rs.paro.catalog.infrastructure.images.ImageIndex;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -45,6 +46,15 @@ class JpaProductReader implements ProductReader {
     @Override
     public Optional<ProductDetails> findByBarcode(String barcode) {
         return products.findById(barcode).map(product -> withPrices(List.of(product)).getFirst());
+    }
+
+    @Override
+    public Optional<List<ProductPrice>> history(String barcode, LocalDate from, LocalDate to) {
+        if (!products.existsById(barcode)) {
+            return Optional.empty();
+        }
+        return Optional.of(prices.findHistory(barcode, from, to).stream()
+                .map(DailyPrice::toProductPrice).toList());
     }
 
     private List<ProductDetails> withPrices(List<Product> items) {

@@ -16,8 +16,12 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import rs.paro.catalog.application.ProductDetails;
 import rs.paro.catalog.application.ProductPage;
+import rs.paro.catalog.application.ProductPrice;
 import rs.paro.catalog.application.ProductReader;
 
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -25,9 +29,11 @@ import java.util.Map;
 public class ProductController {
 
     private final ProductReader products;
+    private final Clock clock;
 
-    public ProductController(ProductReader products) {
+    public ProductController(ProductReader products, Clock clock) {
         this.products = products;
+        this.clock = clock;
     }
 
     @GetMapping
@@ -44,6 +50,20 @@ public class ProductController {
     public ResponseEntity<ProductDetails> findByBarcode(
             @PathVariable @Pattern(regexp = "[0-9]{13}", message = "Barkod mora imati 13 cifara.") String barcode) {
         return ResponseEntity.of(products.findByBarcode(barcode));
+    }
+
+    @GetMapping("/{barcode}/history")
+    public ResponseEntity<PriceHistory> history(
+            @PathVariable @Pattern(regexp = "[0-9]{13}", message = "Barkod mora imati 13 cifara.") String barcode,
+            @RequestParam(defaultValue = "30")
+            @Pattern(regexp = "7|30|90", message = "Izaberi period od 7, 30 ili 90 dana.") String days) {
+        LocalDate today = LocalDate.now(clock);
+        LocalDate from = today.minusDays(Integer.parseInt(days) - 1);
+        return ResponseEntity.of(products.history(barcode, from, today)
+                .map(prices -> new PriceHistory(from, today, prices)));
+    }
+
+    public record PriceHistory(LocalDate from, LocalDate to, List<ProductPrice> prices) {
     }
 
     @ExceptionHandler(HandlerMethodValidationException.class)

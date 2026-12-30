@@ -13,12 +13,19 @@ import rs.paro.catalog.application.CatalogStore;
 import rs.paro.catalog.application.ImportCatalog;
 
 import java.nio.file.Path;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 @Configuration(proxyBeanMethods = false)
 class CatalogImportConfiguration {
 
     private static final Logger log = LoggerFactory.getLogger(CatalogImportConfiguration.class);
+
+    @Bean
+    Clock catalogClock() {
+        return Clock.system(ZoneId.of("Europe/Belgrade"));
+    }
 
     @Bean
     ImportCatalog importCatalog(CatalogReader reader, CatalogStore store) {

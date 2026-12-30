@@ -7,12 +7,16 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
 
 import static org.hamcrest.Matchers.containsStringIgnoringCase;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -33,6 +37,13 @@ class GuestApiTest {
     @Autowired
     MockMvc api;
 
+    @TestBean
+    Clock catalogClock;
+
+    static Clock catalogClock() {
+        return Clock.fixed(Instant.parse("2027-01-01T10:00:00Z"), ZoneId.of("Europe/Belgrade"));
+    }
+
     @Test
     void searchesProductsByName() throws Exception {
         api.perform(get("/api/products").param("q", "kafa").param("size", "2"))
@@ -47,6 +58,17 @@ class GuestApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.barcode").value("8606018311750"))
                 .andExpect(jsonPath("$.prices.length()").value(3));
+    }
+
+    @Test
+    void showsRecordedPricesForTheLastWeek() throws Exception {
+        api.perform(get("/api/products/8606018311750/history").param("days", "7"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.from").value("2026-12-26"))
+                .andExpect(jsonPath("$.to").value("2027-01-01"))
+                .andExpect(jsonPath("$.prices.length()").value(3))
+                .andExpect(jsonPath("$.prices[1].formatName").value("Maxi"))
+                .andExpect(jsonPath("$.prices[1].packagePrice").value(429.99));
     }
 
     @Test

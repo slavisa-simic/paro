@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 
 interface DailyPriceRepository extends JpaRepository<DailyPrice, DailyPriceId> {
@@ -20,4 +21,11 @@ interface DailyPriceRepository extends JpaRepository<DailyPrice, DailyPriceId> {
             ORDER BY format_name, barcode
             """, nativeQuery = true)
     List<DailyPrice> findLatestPrices(@Param("barcodes") List<String> barcodes);
+
+    @Query("""
+            select p from DailyPrice p
+            where p.id.barcode = :barcode and p.id.priceDate between :fromDate and :toDate
+            order by p.id.priceDate, p.id.formatName
+            """)
+    List<DailyPrice> findHistory(String barcode, LocalDate fromDate, LocalDate toDate);
 }
