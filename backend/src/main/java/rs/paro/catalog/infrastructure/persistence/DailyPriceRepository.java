@@ -1,6 +1,7 @@
 package rs.paro.catalog.infrastructure.persistence;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -28,4 +29,14 @@ interface DailyPriceRepository extends JpaRepository<DailyPrice, DailyPriceId> {
             order by p.id.priceDate, p.id.formatName
             """)
     List<DailyPrice> findHistory(String barcode, LocalDate fromDate, LocalDate toDate);
+
+    @Query(value = """
+            SELECT * FROM daily_prices WHERE format_name = :formatName
+            ORDER BY price_date DESC, downloaded_on DESC LIMIT 1
+            """, nativeQuery = true)
+    DailyPrice findLatestForFormat(String formatName);
+
+    @Modifying
+    @Query("delete from DailyPrice p where p.id.formatName = :formatName and p.id.priceDate = :priceDate")
+    void deletePriceList(String formatName, LocalDate priceDate);
 }
