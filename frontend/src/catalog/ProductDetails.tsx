@@ -1,4 +1,5 @@
 import { ArrowLeft, Check } from 'lucide-react'
+import { lazy, Suspense } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useProduct } from '@/api'
 import { BasketAction } from '@/components/BasketAction'
@@ -8,6 +9,8 @@ import { LoadError, Loading } from '@/components/Status'
 import { Card } from '@/components/ui/card'
 import { sources } from '@/demo'
 import type { Basket } from '@/useBasket'
+
+const PriceHistory = lazy(() => import('./PriceHistory'))
 
 export function ProductDetails({ basket }: { basket: Basket }) {
   const { barcode = '' } = useParams()
@@ -88,6 +91,9 @@ export function ProductDetails({ basket }: { basket: Basket }) {
           </Card>
         </section>
       </div>
+      <Suspense fallback={<Loading />}>
+        <PriceHistory key={barcode} barcode={barcode} offers={offers} />
+      </Suspense>
     </div>
   )
 }

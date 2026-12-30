@@ -82,6 +82,19 @@ export function useProduct(barcode: string) {
   })
 }
 
+type History = { from: string; to: string; prices: Price[] }
+
+export function usePriceHistory(barcode: string, days: number) {
+  return useQuery<History>({
+    queryKey: ['history', barcode, days],
+    queryFn: async () => {
+      const response = await fetch('/api/products/' + encodeURIComponent(barcode) + '/history?days=' + days)
+      if (!response.ok) throw new Error('Istorija cena nije dostupna.')
+      return response.json()
+    },
+  })
+}
+
 export function useComparison(items: BasketItem[]) {
   return useQuery<Comparison>({
     queryKey: ['comparison', items],

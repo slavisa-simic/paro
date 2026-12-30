@@ -20,7 +20,7 @@ export function Header({ count }: { count: number }) {
             <ShoppingBasket />Moja korpa <span aria-live="polite">{count}</span>
           </NavLink>
         </nav>
-        <Sheet>
+        <Sheet onOpenChange={open => { if (open) void lists.refetch() }}>
           <SheetTrigger className="demo-info" aria-label="Demo · O cenama">
             {failed ? <TriangleAlert size={19} /> : <Info size={19} />} Demo <span>· O cenama</span>
           </SheetTrigger>
