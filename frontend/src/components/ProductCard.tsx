@@ -7,6 +7,7 @@ import { BasketAction } from './BasketAction'
 import { isCurrent, lowestPrice, Money } from './Prices'
 import { ProductArt } from './ProductArt'
 import { featured } from '@/demo'
+import { FavoriteButton } from '@/user/FavoriteButton'
 import './product.css'
 
 export function ProductCard({ product, basket }: { product: Product; basket: Basket }) {
@@ -16,7 +17,7 @@ export function ProductCard({ product, basket }: { product: Product; basket: Bas
   const item = featured.find(item => item.barcode === product.barcode)
 
   return (
-    <Card className="product-card">
+    <Card className="product-card relative">
       <Link to={'/proizvodi/' + product.barcode} state={{ from: location.pathname + location.search }}>
         <div className="product-art">
           <ProductArt product={product} />
@@ -27,6 +28,7 @@ export function ProductCard({ product, basket }: { product: Product; basket: Bas
           {item && item.size + ' · '}<span className="inline-block">{offer?.formatName}</span>
         </p>
       </Link>
+      <FavoriteButton barcode={product.barcode} name={product.name} />
       {offer ? (
         <div className="product-price">
           <div>

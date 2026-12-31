@@ -9,6 +9,7 @@ import { LoadError, Loading } from '@/components/Status'
 import { Card } from '@/components/ui/card'
 import { sources } from '@/demo'
 import type { Basket } from '@/useBasket'
+import { FavoriteButton } from '@/user/FavoriteButton'
 
 const PriceHistory = lazy(() => import('./PriceHistory'))
 
@@ -34,12 +35,13 @@ export function ProductDetails({ basket }: { basket: Basket }) {
   return (
     <div className="py-5">
       <Link className="back-link mb-4" to={back}>
-        <ArrowLeft size={20} /> {back === '/' ? 'Početna' : back === '/korpa' ? 'Moja korpa' : 'Proizvodi'}
+        <ArrowLeft size={20} /> {back === '/' ? 'Početna' : back === '/korpa' ? 'Moja korpa' : back === '/liste' ? 'Moje liste' : 'Proizvodi'}
       </Link>
       <div className="grid items-start gap-7 lg:grid-cols-[2fr_3fr] lg:gap-12">
         <figure className="mx-auto w-full max-w-56 sm:max-w-80 lg:max-w-xl">
           <div className="product-photo relative aspect-square bg-mint p-3">
             <ProductArt product={product} />
+            <FavoriteButton barcode={barcode} name={product.name} />
           </div>
           {product.image && (
             <figcaption className="muted mt-3 text-center text-sm">

@@ -8,6 +8,7 @@
 .topbar nav { gap: clamp(22px, 3.2vw, 50px); height: 100%; }
 .topbar nav a { position: relative; height: 100%; gap: 8px; font-size: clamp(1rem, 1.3vw, 1.3rem); font-weight: 600; }
 .topbar nav svg { display: none; }
+.topbar nav.signed-in a:last-child svg { display: block; width: 21px; }
 .topbar nav span { padding: 1px .45em; border-radius: 20px; background: var(--color-yellow); font-weight: 800; }
 .topbar nav a.active { font-weight: 800; }
 .topbar nav a.active::after {
@@ -52,6 +53,7 @@
 
 @media (max-width: 1150px) {
   .demo-info span { display: none; }
+  .topbar nav.signed-in { gap: 16px; }
 }
 
 @media (max-width: 767px) {
@@ -69,6 +71,8 @@
     z-index: 10;
   }
   .topbar nav a { flex-direction: column; gap: 4px; font-size: .8rem; padding: 10px 0; flex: 1; }
+  .topbar nav.signed-in { gap: 0; }
+  .topbar nav.signed-in a { font-size: clamp(.62rem, 3vw, .8rem); }
   .topbar nav span { position: absolute; top: 5px; left: calc(50% + 9px); font-size: .75rem; }
   .topbar nav svg { display: block; }
   .topbar nav a.active svg { fill: var(--color-yellow); }

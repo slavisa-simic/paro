@@ -1,4 +1,4 @@
-import { House, Info, LayoutGrid, ShoppingBasket, TriangleAlert, UserRound } from 'lucide-react'
+import { Heart, House, Info, LayoutGrid, ShoppingBasket, TriangleAlert, UserRound } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { usePriceLists } from '@/api'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
@@ -16,12 +16,13 @@ export function Header({ count }: { count: number }) {
     <header className="bg-white">
       <div className="page topbar">
         <Link to="/" className="brand"><img src="/paro.svg" alt="" />Paro</Link>
-        <nav aria-label="Glavna navigacija">
+        <nav aria-label="Glavna navigacija" className={account ? 'signed-in' : ''}>
           <NavLink to="/"><House />Početna</NavLink>
           <NavLink to="/proizvodi"><LayoutGrid />Proizvodi</NavLink>
           <NavLink to="/korpa">
             <ShoppingBasket />Moja korpa <span aria-live="polite">{count}</span>
           </NavLink>
+          {account && <NavLink to="/liste"><Heart />Moje liste</NavLink>}
           {account && <NavLink to="/profil"><UserRound />Profil</NavLink>}
         </nav>
         <Sheet onOpenChange={open => { if (open) void lists.refetch() }}>

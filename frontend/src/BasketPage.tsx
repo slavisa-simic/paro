@@ -11,6 +11,7 @@ import { ShoppingPlanCard } from './components/ShoppingPlanCard'
 import { LoadError } from './components/Status'
 import { Button } from './components/ui/button'
 import { Card } from './components/ui/card'
+import { SaveBasketButton } from './user/SavedBaskets'
 
 function EmptyBasket() {
   return (
@@ -108,6 +109,7 @@ export function BasketPage({ basket }: { basket: Basket }) {
           {plan && <ShoppingPlanCard plan={plan} products={byBarcode} />}
           <ComparisonPanel items={items} comparison={comparison.data} products={byBarcode}
             error={comparison.isError} retry={comparison.refetch} />
+          <div className="lg:order-last"><SaveBasketButton items={items} /></div>
         </div>
       </div>
     </div>

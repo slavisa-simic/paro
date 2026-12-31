@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { LogOut, UserRound } from 'lucide-react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Heart, LogOut, UserRound } from 'lucide-react'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { useSession } from './Session'
 
@@ -31,6 +31,7 @@ export function Profile() {
         <Button variant="outline" onClick={signOut}><LogOut /> Odjavi se</Button>
       </div>
       {error && <p role="alert">Odjava nije uspela. Pokušaj ponovo.</p>}
+      <Link to="/liste" className="back-link"><Heart /> Moje liste</Link>
     </div>
   )
 }

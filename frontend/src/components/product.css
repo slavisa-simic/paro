@@ -12,6 +12,10 @@
   transition: border-color 150ms;
 }
 
+@media (min-width: 681px) {
+  .products.favorite-products { grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); }
+}
+
 .product-card:has(a:hover) { border-color: #6f9490; }
 .product-card a { flex: 1; }
 .product-card h3 { font-size: clamp(1rem, 8cqw, 1.45rem); letter-spacing: -0.03em; }
