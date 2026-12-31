@@ -5,7 +5,10 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -39,6 +42,12 @@ public class AccountController {
         }
         boolean created = accounts.register(input.name(), input.email(), input.password());
         return ResponseEntity.status(created ? 201 : 409).build();
+    }
+
+    @ExceptionHandler({MethodArgumentNotValidException.class, HttpMessageNotReadableException.class})
+    public ResponseEntity<Void> invalidRegistration() {
+        // Ne vraćaj i ne beleži neispravnu vrednost lozinke.
+        return ResponseEntity.badRequest().build();
     }
 
     public record Session(Account account, String csrfToken) {
