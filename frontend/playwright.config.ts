@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
-const baseURL = 'http://127.0.0.1:5173'
+const port = Number(process.env.PARO_WEB_PORT ?? 5173)
+const baseURL = 'http://127.0.0.1:' + port
 
 export default defineConfig({
   testDir: './tests',
@@ -9,8 +10,8 @@ export default defineConfig({
     channel: process.platform === 'win32' ? 'msedge' : 'chromium',
   },
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 5173 --strictPort',
+    command: 'npm run dev -- --host 127.0.0.1 --port ' + port + ' --strictPort',
     url: baseURL,
-    reuseExistingServer: true,
+    reuseExistingServer: !process.env.PARO_WEB_PORT,
   },
 })
