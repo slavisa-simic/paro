@@ -1,5 +1,6 @@
 package rs.paro.catalog;
 
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -30,6 +31,11 @@ class CatalogImportTest {
 
     @Autowired
     JdbcTemplate database;
+
+    @Test
+    void doesNotRepeatMigrationsAfterStartup(@Autowired Flyway flyway) {
+        assertThat(flyway.migrate().migrationsExecuted).isZero();
+    }
 
     @Test
     void importsDemoCatalogWithoutDuplicates() throws IOException {
