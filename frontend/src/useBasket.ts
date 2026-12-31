@@ -21,18 +21,36 @@ function readBasket(accountKey?: string): BasketItem[] {
 export function useBasket() {
   const { account } = useSession()
   const accountKey = account ? storageKey + '.' + account.id : undefined
-  const [items, setItems] = useState(() => readBasket(accountKey))
+  const [items, updateItems] = useState(() => readBasket(accountKey))
   const [saved, setSaved] = useState(true)
+  const [confirmationId, setConfirmationId] = useState(() => {
+    if (!accountKey) return null
+    try {
+      return sessionStorage.getItem(accountKey + '.purchase') ?? crypto.randomUUID()
+    } catch {
+      return crypto.randomUUID()
+    }
+  })
 
   useEffect(() => {
     try {
-      if (accountKey) sessionStorage.setItem(accountKey, JSON.stringify(items))
-      else localStorage.setItem(storageKey, JSON.stringify(items))
+      if (accountKey && confirmationId) {
+        sessionStorage.setItem(accountKey, JSON.stringify(items))
+        sessionStorage.setItem(accountKey + '.purchase', confirmationId)
+      } else {
+        localStorage.setItem(storageKey, JSON.stringify(items))
+      }
       setSaved(true)
     } catch {
       setSaved(false)
     }
-  }, [accountKey, items])
+  }, [accountKey, items, confirmationId])
+
+  // Ponovni pokušaj za istu korpu koristi isti broj potvrde.
+  function setItems(next: BasketItem[]) {
+    updateItems(next)
+    if (account) setConfirmationId(crypto.randomUUID())
+  }
 
   function quantityOf(barcode: string) {
     return items.find(item => item.barcode === barcode)?.quantity ?? 0
@@ -48,7 +66,7 @@ export function useBasket() {
     }
   }
 
-  return { items, saved, quantityOf, setQuantity, setItems }
+  return { items, saved, confirmationId, quantityOf, setQuantity, setItems }
 }
 
 export type Basket = ReturnType<typeof useBasket>

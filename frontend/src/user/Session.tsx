@@ -55,6 +55,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       throw new Error('Sesija se promenila. Pokušaj ponovo.')
     }
     if (response.status === 409) throw new Error('Nalog sa ovom email adresom već postoji.')
+    if (response.status === 422) throw new Error('Korpa više nema kompletnu ponudu. Osveži poređenje.')
     if (response.status === 400) throw new Error('Proveri unete podatke i pokušaj ponovo.')
     if (!response.ok) throw new Error('Zahtev nije uspeo. Pokušaj ponovo.')
     const body = await response.text()
@@ -70,6 +71,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   async function logout() {
     await request('auth/logout', 'POST')
+    try {
+      sessionStorage.removeItem('paro.basket.' + account?.id)
+      sessionStorage.removeItem('paro.basket.' + account?.id + '.purchase')
+    } catch {
+      // Pregledač može da blokira skladište.
+    }
     await refreshSession()
   }
 

@@ -60,7 +60,7 @@ export function Header({ count }: { count: number }) {
             })}
             {lists.data?.length === 0 && <p>Još nema cenovnika.</p>}
             <p>Cena pakovanja može da se razlikuje po prodavnici. Ne znamo da li je proizvod na stanju.</p>
-            <p>Korpa gosta se čuva samo u ovom pregledaču.</p>
+            <p>{account ? 'Sačuvane korpe možeš da otvoriš u odeljku „Moje liste“.' : 'Korpa gosta se čuva samo u ovom pregledaču.'}</p>
           </SheetContent>
         </Sheet>
         {!account && (
