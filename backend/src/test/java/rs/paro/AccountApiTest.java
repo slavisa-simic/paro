@@ -17,6 +17,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.time.YearMonth;
 import java.time.ZoneId;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -56,7 +57,7 @@ class AccountApiTest {
                 .andExpect(jsonPath("$.account.name").value("Ana"));
         api.perform(post("/api/auth/logout").session(session).with(csrf()))
                 .andExpect(status().isNoContent());
-        api.perform(get("/api/auth/session")).andExpect(jsonPath("$.account").doesNotExist());
+        assertThat(session.isInvalid()).isTrue();
     }
 
     @Test
@@ -77,6 +78,11 @@ class AccountApiTest {
                 .andExpect(status().isNotFound());
         api.perform(delete(path).session(ana).with(csrf())).andExpect(status().isNotFound());
         api.perform(get(path).session(bojan)).andExpect(jsonPath("$.items[0].quantity").value(2));
+
+        String favorite = "/api/favorites/8606018311750";
+        api.perform(put(favorite).session(bojan).with(csrf())).andExpect(status().isNoContent());
+        api.perform(delete(favorite).session(ana).with(csrf())).andExpect(status().isNoContent());
+        api.perform(get("/api/favorites").session(bojan)).andExpect(jsonPath("$[0]").value("8606018311750"));
     }
 
     @Test

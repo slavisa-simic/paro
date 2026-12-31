@@ -32,3 +32,12 @@ test('a guest can switch to the last week of coffee prices', async ({ page }) =>
   await expect(page.getByRole('tabpanel')).toContainText('od 7')
   await expect(page.getByRole('combobox', { name: 'Format za istoriju cena' })).toContainText('Maxi')
 })
+
+test('a guest can close sign-in and keep the basket', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Dodaj sve u korpu' }).click()
+  await page.getByRole('button', { name: 'Prijavi se' }).click()
+  await page.getByRole('button', { name: 'Nastavi kao gost' }).click()
+
+  await expect(page.getByRole('link', { name: 'Moja korpa 3' })).toBeVisible()
+})
