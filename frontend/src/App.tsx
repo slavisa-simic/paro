@@ -6,6 +6,7 @@ import { BasketPage } from './BasketPage'
 import { Loading } from './components/Status'
 import { ProductDetails } from './catalog/ProductDetails'
 import { useBasket } from './useBasket'
+import { Profile } from './user/Profile'
 import './layout.css'
 
 const Catalog = lazy(() => import('./catalog/Catalog'))
@@ -33,6 +34,7 @@ export function App() {
           } />
           <Route path="/proizvodi/:barcode" element={<ProductDetails basket={basket} />} />
           <Route path="/korpa" element={<BasketPage basket={basket} />} />
+          <Route path="/profil" element={<Profile />} />
           <Route path="*" element={
             <div className="py-16 text-center">
               <h1>Stranica nije pronađena</h1>

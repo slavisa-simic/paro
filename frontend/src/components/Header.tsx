@@ -1,13 +1,16 @@
-import { House, Info, LayoutGrid, ShoppingBasket, TriangleAlert } from 'lucide-react'
+import { House, Info, LayoutGrid, ShoppingBasket, TriangleAlert, UserRound } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { usePriceLists } from '@/api'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { sources } from '@/demo'
 import { CheckStatus, formatDate } from './Prices'
 import { LoadError, Loading } from './Status'
+import { Button } from './ui/button'
+import { useSession } from '@/user/Session'
 
 export function Header({ count }: { count: number }) {
   const lists = usePriceLists()
+  const { account, openAuth } = useSession()
   const failed = lists.data?.some(list => list.failed)
   return (
     <header className="bg-white">
@@ -19,6 +22,7 @@ export function Header({ count }: { count: number }) {
           <NavLink to="/korpa">
             <ShoppingBasket />Moja korpa <span aria-live="polite">{count}</span>
           </NavLink>
+          {account && <NavLink to="/profil"><UserRound />Profil</NavLink>}
         </nav>
         <Sheet onOpenChange={open => { if (open) void lists.refetch() }}>
           <SheetTrigger className="demo-info" aria-label="Demo · O cenama">
@@ -58,6 +62,14 @@ export function Header({ count }: { count: number }) {
             <p>Korpa gosta se čuva samo u ovom pregledaču.</p>
           </SheetContent>
         </Sheet>
+        {!account && (
+          <div className="flex items-center gap-2">
+            <Button className="px-2" variant="ghost" onClick={() => openAuth('login')}>
+              <UserRound /> Prijavi se
+            </Button>
+            <Button className="hidden lg:inline-flex" onClick={() => openAuth('register')}>Registruj se</Button>
+          </div>
+        )}
       </div>
     </header>
   )

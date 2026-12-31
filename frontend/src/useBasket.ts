@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { BasketItem } from './api'
+import { useSession } from './user/Session'
 
 const storageKey = 'paro.basket'
 
-function readBasket(): BasketItem[] {
+function readBasket(accountKey?: string): BasketItem[] {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
+    const active = accountKey ? sessionStorage.getItem(accountKey) : null
+    const saved = JSON.parse(active ?? localStorage.getItem(storageKey) ?? '[]')
     if (!Array.isArray(saved)) return []
     return saved
       .filter(item => typeof item?.barcode === 'string' && /^\d{13}$/.test(item.barcode)
@@ -17,17 +19,20 @@ function readBasket(): BasketItem[] {
 }
 
 export function useBasket() {
-  const [items, setItems] = useState(readBasket)
+  const { account } = useSession()
+  const accountKey = account ? storageKey + '.' + account.id : undefined
+  const [items, setItems] = useState(() => readBasket(accountKey))
   const [saved, setSaved] = useState(true)
 
   useEffect(() => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(items))
+      if (accountKey) sessionStorage.setItem(accountKey, JSON.stringify(items))
+      else localStorage.setItem(storageKey, JSON.stringify(items))
       setSaved(true)
     } catch {
       setSaved(false)
     }
-  }, [items])
+  }, [accountKey, items])
 
   function quantityOf(barcode: string) {
     return items.find(item => item.barcode === barcode)?.quantity ?? 0

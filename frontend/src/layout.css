@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
 }
-.topbar { height: clamp(72px, 5.8vw, 90px); gap: 5%; }
+.topbar { height: clamp(72px, 5.8vw, 90px); gap: clamp(12px, 2vw, 32px); }
 .brand { font-size: clamp(2rem, 3vw, 2.9rem); font-weight: 800; letter-spacing: -.06em; gap: 8px; }
 .brand img { width: 1em; }
 .topbar nav { gap: clamp(22px, 3.2vw, 50px); height: 100%; }
@@ -19,8 +19,8 @@
   background: var(--color-yellow);
   border-radius: 6px;
 }
-.demo-info { margin-left: auto; padding: 0 16px; min-height: 44px; font-weight: 800; gap: 6px; background: var(--color-petrol); color: white; border-radius: 10px; }
-.demo-info:hover { background: #155155; }
+.demo-info { margin-left: auto; padding: 0 10px; min-height: 44px; font-weight: 800; gap: 6px; border-radius: 10px; font-size: .9rem; }
+.demo-info:hover { background: var(--color-muted); }
 
 .search {
   display: flex;
@@ -50,12 +50,12 @@
 .winner { background: #196247; color: white; width: 21px; height: 21px; padding: 3px; border-radius: 50%; stroke-width: 3; }
 .offer .money { font-size: 1.08em; }
 
-@media (max-width: 900px) {
+@media (max-width: 1150px) {
   .demo-info span { display: none; }
 }
 
 @media (max-width: 767px) {
-  .topbar { height: 64px; }
+  .topbar { height: 64px; gap: 6px; }
   .topbar nav {
     position: fixed;
     bottom: 0;
@@ -75,4 +75,11 @@
   .topbar nav a.active::after { display: none; }
   .demo-info { background: transparent; color: var(--color-petrol); padding-right: 0; }
   .demo-info:hover { background: transparent; }
+}
+
+@media (max-width: 365px) {
+  .brand { font-size: 1.55rem; }
+  .demo-info { padding: 0; }
+  .demo-info svg { display: none; }
+  .topbar nav a { font-size: .7rem; }
 }
