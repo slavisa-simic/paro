@@ -14,6 +14,9 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import java.time.YearMonth;
+import java.time.ZoneId;
+
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -74,5 +77,30 @@ class AccountApiTest {
                 .andExpect(status().isNotFound());
         api.perform(delete(path).session(ana).with(csrf())).andExpect(status().isNotFound());
         api.perform(get(path).session(bojan)).andExpect(jsonPath("$.items[0].quantity").value(2));
+    }
+
+    @Test
+    void countsTheActualAmountOncePerPurchase() throws Exception {
+        MockHttpSession session = signUp("budget@example.com");
+        YearMonth month = YearMonth.now(ZoneId.of("Europe/Belgrade"));
+        String limit = """
+                {"month":"%s","amount":1000}
+                """.formatted(month);
+        api.perform(put("/api/budget").session(session).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(limit))
+                .andExpect(status().isNoContent());
+
+        String purchase = """
+                {"confirmationId":"acec6653-46f0-4697-b2ce-2391915f125f","actualAmount":420,
+                 "items":[{"barcode":"8606018311750","quantity":1}]}
+                """;
+        for (int i = 0; i < 2; i++) {
+            api.perform(post("/api/purchases").session(session).with(csrf())
+                            .contentType(MediaType.APPLICATION_JSON).content(purchase))
+                    .andExpect(status().isNoContent());
+        }
+        api.perform(get("/api/budget").session(session))
+                .andExpect(jsonPath("$.purchases.length()").value(1))
+                .andExpect(jsonPath("$.purchases[0].estimatedAmount").value(429.99))
+                .andExpect(jsonPath("$.remaining").value(580.0));
     }
 }
