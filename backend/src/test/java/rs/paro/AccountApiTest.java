@@ -1,5 +1,6 @@
 package rs.paro;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -14,8 +15,10 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -51,5 +54,25 @@ class AccountApiTest {
         api.perform(post("/api/auth/logout").session(session).with(csrf()))
                 .andExpect(status().isNoContent());
         api.perform(get("/api/auth/session")).andExpect(jsonPath("$.account").doesNotExist());
+    }
+
+    @Test
+    void onlyTheOwnerCanReadOrChangeASavedBasket() throws Exception {
+        MockHttpSession ana = signUp("ana.list@example.com");
+        MockHttpSession bojan = signUp("bojan@example.com");
+        String basket = """
+                {"name":"Za vikend","items":[{"barcode":"8606018311750","quantity":2}]}
+                """;
+        String response = api.perform(post("/api/lists").session(bojan).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(basket))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String path = "/api/lists/" + new ObjectMapper().readTree(response).get("id").asLong();
+
+        api.perform(get("/api/lists").session(ana)).andExpect(jsonPath("$.length()").value(0));
+        api.perform(get(path).session(ana)).andExpect(status().isNotFound());
+        api.perform(put(path).session(ana).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(basket))
+                .andExpect(status().isNotFound());
+        api.perform(delete(path).session(ana).with(csrf())).andExpect(status().isNotFound());
+        api.perform(get(path).session(bojan)).andExpect(jsonPath("$.items[0].quantity").value(2));
     }
 }
