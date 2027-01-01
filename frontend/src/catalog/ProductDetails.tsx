@@ -1,7 +1,7 @@
 import { ArrowLeft, Check } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { useProduct } from '@/api'
+import { usePriceLists, useProduct } from '@/api'
 import { BasketAction } from '@/components/BasketAction'
 import { Money, PriceSource } from '@/components/Prices'
 import { ProductArt } from '@/components/ProductArt'
@@ -18,6 +18,7 @@ export function ProductDetails({ basket }: { basket: Basket }) {
   const { state } = useLocation()
   const back = state?.from ?? '/proizvodi'
   const { data: product, isPending, isError, refetch } = useProduct(barcode)
+  const lists = usePriceLists()
 
   if (isPending) return <Loading />
   if (isError) return <LoadError retry={refetch} />
@@ -30,7 +31,9 @@ export function ProductDetails({ basket }: { basket: Basket }) {
 
   const offers = [...product.prices].sort((a, b) => a.packagePrice - b.packagePrice)
   const best = offers[0]
-  const missing = sources.filter(([format]) => !offers.some(offer => offer.formatName === format))
+  const available = offers.map(offer => offer.formatName)
+  const formats = lists.data?.map(list => list.formatName) ?? sources.map(([name]) => name)
+  const missing = formats.filter(format => !available.includes(format))
 
   return (
     <div className="py-5">
@@ -86,7 +89,7 @@ export function ProductDetails({ basket }: { basket: Basket }) {
                   <div className="mt-2 font-medium"><PriceSource price={offer} /></div>
                 </div>
               ))}
-              {missing.map(([format]) => (
+              {missing.map(format => (
                 <p key={format} className="offer">{format} · Cena nije dostupna</p>
               ))}
             </div>
@@ -94,7 +97,7 @@ export function ProductDetails({ basket }: { basket: Basket }) {
         </section>
       </div>
       <Suspense fallback={<Loading />}>
-        <PriceHistory key={barcode} barcode={barcode} offers={offers} />
+        <PriceHistory key={barcode} barcode={barcode} formats={[...available, ...missing]} />
       </Suspense>
     </div>
   )

@@ -8,7 +8,6 @@ import { Card } from '@/components/ui/card'
 import { ChartContainer } from '@/components/ui/chart'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { sources } from '@/demo'
 
 const periods = [7, 30, 90]
 
@@ -105,21 +104,22 @@ function HistoryChart({ barcode, days, format }: { barcode: string; days: number
   )
 }
 
-export default function PriceHistory({ barcode, offers }: { barcode: string; offers: Price[] }) {
-  const formats = new Set([...sources.map(([name]) => name), ...offers.map(price => price.formatName)])
-  const [format, setFormat] = useState(offers[0]?.formatName ?? sources[0][0])
+export default function PriceHistory({ barcode, formats }: { barcode: string; formats: string[] }) {
+  const [selected, setSelected] = useState('')
+  const format = formats.includes(selected) ? selected : formats[0]
+  if (!format) return null
 
   return (
     <Card className="mt-7">
       <Tabs defaultValue="30" className="min-w-0 p-4 sm:p-6">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="mr-auto text-2xl">Istorija cena</h2>
-          <Select value={format} onValueChange={setFormat}>
+          <Select value={format} onValueChange={setSelected}>
             <SelectTrigger className="min-h-11 w-full sm:w-56" aria-label="Format za istoriju cena">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {[...formats].map(name => <SelectItem key={name} value={name}>{name}</SelectItem>)}
+              {formats.map(name => <SelectItem key={name} value={name}>{name}</SelectItem>)}
             </SelectContent>
           </Select>
           <TabsList className="w-full sm:w-fit" aria-label="Period">
