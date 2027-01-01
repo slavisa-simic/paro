@@ -36,6 +36,9 @@ interface DailyPriceRepository extends JpaRepository<DailyPrice, DailyPriceId> {
             """, nativeQuery = true)
     DailyPrice findLatestForFormat(String formatName);
 
+    @Query("select count(p) from DailyPrice p where p.id.formatName = :formatName and p.id.priceDate = :priceDate")
+    long countForFormat(String formatName, LocalDate priceDate);
+
     @Modifying
     @Query("delete from DailyPrice p where p.id.formatName = :formatName and p.id.priceDate = :priceDate")
     void deletePriceList(String formatName, LocalDate priceDate);

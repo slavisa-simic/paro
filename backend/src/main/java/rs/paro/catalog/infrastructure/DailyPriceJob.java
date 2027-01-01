@@ -65,7 +65,7 @@ class DailyPriceJob {
             String format = source.getKey();
             try {
                 int count = updater.refresh(format, source.getValue(), barcodes);
-                log.info("Proveren cenovnik za {}. Broj cena je {}.", format, count);
+                log.info("Proveren cenovnik za {}. Cene za {} od {} proizvoda.", format, count, barcodes.size());
             } catch (IOException | RuntimeException ex) {
                 log.warn("Provera nije uspela za {}. {}", format, ex.getMessage());
             }

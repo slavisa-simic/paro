@@ -16,11 +16,14 @@ class JpaPriceListStore implements PriceListStore {
     private final DailyPriceRepository prices;
     private final PriceListCheckRepository checks;
     private final PriceListFormatRepository formats;
+    private final ProductRepository products;
 
-    JpaPriceListStore(DailyPriceRepository prices, PriceListCheckRepository checks, PriceListFormatRepository formats) {
+    JpaPriceListStore(DailyPriceRepository prices, PriceListCheckRepository checks,
+                      PriceListFormatRepository formats, ProductRepository products) {
         this.prices = prices;
         this.checks = checks;
         this.formats = formats;
+        this.products = products;
     }
 
     @Override
@@ -44,6 +47,7 @@ class JpaPriceListStore implements PriceListStore {
     @Transactional(readOnly = true)
     public List<PriceListStatus> statuses(LocalDate today) {
         List<PriceListStatus> result = new ArrayList<>();
+        long productCount = products.count();
         for (String format : checks.findFormats()) {
             DailyPrice latest = prices.findLatestForFormat(format);
             var price = latest == null ? null : latest.toProductPrice();
@@ -52,6 +56,9 @@ class JpaPriceListStore implements PriceListStore {
                     price == null ? null : price.priceDate(),
                     price == null ? null : price.downloadedOn(),
                     price == null ? null : price.sourceFile(),
+                    price == null ? 0 : prices.countForFormat(format, price.priceDate()),
+                    productCount,
+                    check == null ? null : check.id(),
                     check == null ? null : check.checkedOn(),
                     checks.lastSuccessfulCheck(format),
                     check != null && check.failed(),

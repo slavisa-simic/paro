@@ -74,6 +74,7 @@ public class CsvCatalogReader implements CatalogReader {
 
         List<CatalogEntry> entries = new ArrayList<>();
         Set<PriceKey> seen = new HashSet<>();
+        String source = formatName == null ? file.getFileName().toString() : formatName;
         for (CSVRecord row : parser) {
             long line = parser.getCurrentLineNumber();
             try {
@@ -91,12 +92,14 @@ public class CsvCatalogReader implements CatalogReader {
                 CatalogEntry entry = parseEntry(row);
                 PriceKey key = new PriceKey(entry.barcode(), entry.formatName(), entry.priceDate());
                 if (!seen.add(key)) {
-                    throw new IOException(file.getFileName() + ", red " + line + ". Dupla cena za barkod "
+                    throw new IOException(source + ", red " + line + ". Dupla cena za barkod "
                             + entry.barcode() + " u formatu " + entry.formatName() + " na dan " + entry.priceDate() + ".");
                 }
                 entries.add(entry);
             } catch (IllegalArgumentException ex) {
-                log.warn("{}, red {} preskočen. {}", file.getFileName(), line, ex.getMessage());
+                String barcode = row.isSet("Barkod proizvoda") ? row.get("Barkod proizvoda") : "";
+                log.warn("{}, red {} preskočen, barkod {}. {}", source, line,
+                        barcode.matches("[0-9]{13}") ? barcode : "?", ex.getMessage());
             }
         }
         return entries;

@@ -6,7 +6,10 @@ import java.time.LocalDate;
 public record PackagePrice(BigDecimal regular, BigDecimal discount, LocalDate startsOn, LocalDate endsOn) {
 
     public PackagePrice {
-        if (regular == null || regular.signum() <= 0) {
+        if (regular == null) {
+            throw new IllegalArgumentException("Nedostaje redovna cena.");
+        }
+        if (regular.signum() <= 0) {
             throw new IllegalArgumentException("Redovna cena mora biti pozitivna.");
         }
         checkPrecision(regular);

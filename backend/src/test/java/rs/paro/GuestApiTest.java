@@ -83,7 +83,7 @@ class GuestApiTest {
 
     @Test
     @Transactional
-    void showsTheLastSuccessfulPriceCheck(@Autowired PriceListStore lists) throws Exception {
+    void showsCoverageOfTheLatestPriceListWithoutReusingOldPrices(@Autowired PriceListStore lists) throws Exception {
         String barcode = "8606018311750";
         var price = new PackagePrice(new BigDecimal("425.00"), null, null, null);
         PriceListSource source = (url, format, barcodes) -> List.of(
@@ -95,8 +95,16 @@ class GuestApiTest {
         api.perform(get("/api/price-lists"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[1].formatName").value("Maxi"))
+                .andExpect(jsonPath("$[1].priceCount").value(1))
+                .andExpect(jsonPath("$[1].productCount").value(1207))
+                .andExpect(jsonPath("$[1].lastCheckId").isNumber())
                 .andExpect(jsonPath("$[1].lastSuccessfulCheck").value("2027-01-01"))
                 .andExpect(jsonPath("$[1].stale").value(false));
+
+        api.perform(get("/api/products/8601500122135"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.prices.length()").value(2))
+                .andExpect(jsonPath("$.prices[?(@.formatName == 'Maxi')]").isEmpty());
     }
 
     @Test

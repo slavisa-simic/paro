@@ -36,6 +36,10 @@ class PriceListCheck {
         }
     }
 
+    Long id() {
+        return id;
+    }
+
     LocalDate checkedOn() {
         return checkedOn;
     }
