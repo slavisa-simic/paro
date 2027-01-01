@@ -35,7 +35,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   async function refreshSession() {
     client.removeQueries({ queryKey: ['user'] })
-    await session.refetch()
+    // Prethodni nalog ne sme ostati na ekranu ako provera nove sesije ne uspe.
+    await client.resetQueries({ queryKey: ['session'] })
   }
 
   async function request<T>(path: string, method = 'GET', data?: unknown): Promise<T> {
