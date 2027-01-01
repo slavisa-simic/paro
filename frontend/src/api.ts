@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 export type Price = {
   formatName: string
@@ -14,21 +15,46 @@ export type PriceListStatus = {
   priceDate: string | null
   downloadedOn: string | null
   sourceFile: string | null
+  priceCount: number
+  productCount: number
+  lastCheckId: number | null
   lastCheckedOn: string | null
   lastSuccessfulCheck: string | null
   failed: boolean
   stale: boolean
 }
 
-export function usePriceLists() {
+export function usePriceLists(refetchInterval: number | false = false) {
   return useQuery<PriceListStatus[]>({
     queryKey: ['price-lists'],
+    refetchInterval,
+    refetchOnWindowFocus: true,
     queryFn: async () => {
       const response = await fetch('/api/price-lists')
       if (!response.ok) throw new Error('Provere cenovnika nisu dostupne.')
       return response.json()
     },
   })
+}
+
+// Samo zaglavlje pokreće periodičnu proveru, bez obzira na broj kartica proizvoda.
+export function usePriceListUpdates() {
+  const lists = usePriceLists(60_000)
+  const client = useQueryClient()
+  const previous = useRef<string | undefined>(undefined)
+  const checks = lists.data?.map(list => list.lastCheckId).join(',')
+
+  useEffect(() => {
+    if (checks === undefined) return
+    if (previous.current !== undefined && previous.current !== checks) {
+      for (const key of ['featured', 'catalog', 'product', 'history', 'comparison']) {
+        void client.invalidateQueries({ queryKey: [key] })
+      }
+    }
+    previous.current = checks
+  }, [checks, client])
+
+  return lists
 }
 
 export type Product = {

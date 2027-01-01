@@ -1,6 +1,6 @@
 import { Heart, House, Info, LayoutGrid, ShoppingBasket, TriangleAlert, UserRound } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
-import { usePriceLists } from '@/api'
+import { usePriceListUpdates } from '@/api'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { sources } from '@/demo'
 import { CheckStatus, formatDate } from './Prices'
@@ -9,7 +9,7 @@ import { Button } from './ui/button'
 import { useSession } from '@/user/Session'
 
 export function Header({ count }: { count: number }) {
-  const lists = usePriceLists()
+  const lists = usePriceListUpdates()
   const { account, openAuth } = useSession()
   const failed = lists.data?.some(list => list.failed)
   return (
@@ -51,6 +51,10 @@ export function Header({ count }: { count: number }) {
                     <>
                       <p>{list.sourceFile}</p>
                       <p>Cenovnik od {formatDate(list.priceDate)} · Preuzeto {formatDate(list.downloadedOn)}</p>
+                      <p>Cene za {list.priceCount} od {list.productCount} proizvoda</p>
+                      {list.priceCount < list.productCount && (
+                        <p className="font-bold text-amber-900">Bez cene · {list.productCount - list.priceCount}</p>
+                      )}
                       {list.stale && <p className="font-bold text-amber-900">Cenovnik nije od danas.</p>}
                     </>
                   ) : <p>Cenovnik nije dostupan.</p>}
