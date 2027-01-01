@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, Bookmark, Check, ShoppingBasket, Trash2 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
-import type { BasketItem } from '@/api'
+import { useProduct, type BasketItem } from '@/api'
+import { ProductArt } from '@/components/ProductArt'
 import type { Basket } from '@/useBasket'
 import { LoadError, Loading } from '@/components/Status'
 import { Button } from '@/components/ui/button'
@@ -82,6 +83,16 @@ export function SaveBasketButton({ items }: { items: BasketItem[] }) {
   )
 }
 
+function BasketPreview({ barcode }: { barcode: string }) {
+  const { data } = useProduct(barcode)
+  if (!data) return null
+  return (
+    <div className="relative size-20 shrink-0 mix-blend-multiply sm:size-24 lg:size-32">
+      <ProductArt product={data} />
+    </div>
+  )
+}
+
 export function SavedBaskets({ basket }: { basket: Basket }) {
   const { request } = useSession()
   const lists = useSavedBaskets()
@@ -108,22 +119,23 @@ export function SavedBaskets({ basket }: { basket: Basket }) {
 
   return (
     <>
-      <ul className="divide-y">
+      <ul className="grid gap-4 md:grid-cols-2">
         {lists.data.map(list => (
-          <li key={list.id} className="flex items-center gap-2 py-3">
-            <button className="flex min-w-0 flex-1 items-center gap-3 text-left hover:underline" onClick={() => {
+          <li key={list.id} className="flex min-w-0 items-start rounded-2xl border odd:bg-yellow/20 even:bg-mint/60">
+            <button className="flex min-w-0 flex-1 items-center gap-2 self-stretch rounded-2xl py-5 pl-5 text-left hover:underline" onClick={() => {
               if (!basket.items.length) return restore(list)
               setSelected(list)
               setDeleting(false)
             }}>
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mint"><ShoppingBasket /></span>
+              <ShoppingBasket className="hidden shrink-0 self-start lg:block" size={28} />
               <span className="min-w-0 flex-1 wrap-anywhere">
-                <strong>{list.name}</strong>
-                <span className="muted block text-sm">Broj artikala · {list.items.length}</span>
+                <strong className="text-lg lg:text-2xl">{list.name}</strong>
+                <span className="mt-1 block text-sm">Broj artikala · {list.items.length}</span>
+                <ArrowRight className="mt-4" size={24} />
               </span>
-              <ArrowRight size={20} />
+              <BasketPreview barcode={list.items[0].barcode} />
             </button>
-            <Button variant="ghost" className="size-11 hover:text-destructive" aria-label={'Obriši korpu – ' + list.name}
+            <Button variant="ghost" className="m-1 size-11 hover:text-destructive" aria-label={'Obriši korpu – ' + list.name}
               onClick={() => { remove.reset(); setSelected(list); setDeleting(true) }}><Trash2 /></Button>
           </li>
         ))}

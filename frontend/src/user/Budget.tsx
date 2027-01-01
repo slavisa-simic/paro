@@ -45,28 +45,28 @@ function BudgetCard({ budget }: { budget: MonthlyBudget }) {
   }
 
   return (
-    <Card>
+    <Card className="border-petrol bg-petrol text-white">
       <section className="p-5 sm:p-6">
         <h2 className="text-2xl">Mesečni budžet</h2>
         <div className="mt-4 flex flex-wrap items-center gap-4 sm:gap-8">
           <div className="grid size-24 shrink-0 place-items-center rounded-full sm:size-36"
-            style={{ background: 'conic-gradient(var(--color-price-line) ' + Math.min(percent, 100) + '%, var(--color-mint) 0)' }}>
-            <div className="grid size-4/5 place-items-center rounded-full bg-white font-extrabold sm:text-2xl">
+            style={{ background: 'conic-gradient(var(--color-yellow) ' + Math.min(percent, 100) + '%, var(--color-mint) 0)' }}>
+            <div className="grid size-4/5 place-items-center rounded-full bg-petrol font-extrabold sm:text-2xl">
               {limit ? (percent > 999 ? '999+%' : percent + '%') : <Wallet size={40} />}
             </div>
           </div>
           <div className="min-w-44 flex-1">
-            <p className="muted text-sm">Potrošeno</p>
+            <p className="text-sm text-mint">Potrošeno</p>
             <div className="mb-1 flex flex-wrap items-baseline gap-x-2">
               <span className="text-xl sm:text-2xl"><Money value={spent} /></span>
-              {limit && <span className="muted">od <Money value={limit} /></span>}
+              {limit && <span className="text-mint">od <Money value={limit} /></span>}
             </div>
             {remaining !== null ? (
-              <p className={over ? 'font-bold text-destructive' : 'text-price-line'}>
+              <p className={over ? 'font-bold text-yellow' : 'text-white'}>
                 {over ? 'Prekoračenje' : 'Preostalo'} <Money value={Math.abs(remaining)} />
               </p>
-            ) : <p className="muted">Budžet još nije postavljen.</p>}
-            <Button className="mt-4" variant={limit ? 'outline' : 'secondary'} onClick={() => setOpen(true)}>
+            ) : <p>Budžet još nije postavljen.</p>}
+            <Button className="mt-4 focus-visible:outline-yellow" variant="secondary" onClick={() => setOpen(true)}>
               <Pencil />{limit ? 'Izmeni budžet' : 'Postavi budžet'}
             </Button>
           </div>

@@ -1,10 +1,9 @@
 import { useQueries } from '@tanstack/react-query'
-import { Bookmark, Heart } from 'lucide-react'
+import { Heart, ListChecks } from 'lucide-react'
 import { Link, Navigate } from 'react-router-dom'
 import { getProduct } from '@/api'
 import { ProductCard } from '@/components/ProductCard'
 import { LoadError, Loading } from '@/components/Status'
-import { Card } from '@/components/ui/card'
 import type { Basket } from '@/useBasket'
 import { useFavorites } from './FavoriteButton'
 import { SavedBaskets } from './SavedBaskets'
@@ -40,17 +39,15 @@ export function ListsPage({ basket }: { basket: Basket }) {
   if (!account) return <Navigate to="/" replace />
   return (
     <div className="py-7">
-      <h1 className="mb-6">Moje liste</h1>
+      <h1 className="mb-6 flex items-center gap-3"><ListChecks size={36} />Moje liste</h1>
+      <section className="mb-8">
+        <h2 className="sr-only">Sačuvane korpe</h2>
+        <SavedBaskets basket={basket} />
+      </section>
       <section>
         <h2 className="mb-4 flex items-center gap-2 text-2xl"><Heart /> Omiljeni proizvodi</h2>
         <FavoriteProducts basket={basket} />
       </section>
-      <Card className="mt-6">
-        <section className="p-5 sm:p-6">
-          <h2 className="mb-4 flex items-center gap-2 text-2xl"><Bookmark /> Sačuvane korpe</h2>
-          <SavedBaskets basket={basket} />
-        </section>
-      </Card>
     </div>
   )
 }

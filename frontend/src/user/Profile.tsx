@@ -30,7 +30,7 @@ export function Profile() {
 
   return (
     <div className="mx-auto max-w-6xl py-7">
-      <h1 className="mb-6">Moj profil</h1>
+      <h1 className="mb-6 flex items-center gap-3"><UserRound size={36} />Moj profil</h1>
       {state?.confirmed && <p role="status" className="mb-5 flex items-center gap-2 rounded-xl bg-mint p-4 font-bold">
         <Check /> Kupovina je evidentirana.
       </p>}
@@ -44,7 +44,7 @@ export function Profile() {
             </div>
           </div>
           <div className="flex flex-wrap gap-2 border-t p-3 lg:flex-col">
-            <span className="hidden items-center gap-3 rounded-xl bg-mint px-4 py-3 font-bold lg:flex"><Wallet size={20} /> Budžet</span>
+            <span className="hidden items-center gap-3 rounded-xl bg-yellow/30 px-4 py-3 font-bold lg:flex"><Wallet size={20} /> Budžet</span>
             <Button asChild variant="ghost" className="justify-start"><Link to="/liste"><Heart /> Moje liste</Link></Button>
             <Button variant="ghost" className="justify-start" onClick={signOut}><LogOut /> Odjavi se</Button>
             {error && <p role="alert">Odjava nije uspela. Pokušaj ponovo.</p>}
