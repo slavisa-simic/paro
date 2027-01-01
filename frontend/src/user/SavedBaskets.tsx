@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, Bookmark, Check, ShoppingBasket, Trash2 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { BasketItem } from '@/api'
@@ -85,6 +85,7 @@ export function SaveBasketButton({ items }: { items: BasketItem[] }) {
 export function SavedBaskets({ basket }: { basket: Basket }) {
   const { request } = useSession()
   const lists = useSavedBaskets()
+  const client = useQueryClient()
   const navigate = useNavigate()
   const [selected, setSelected] = useState<SavedBasket | null>(null)
   const [deleting, setDeleting] = useState(false)
@@ -94,6 +95,9 @@ export function SavedBaskets({ basket }: { basket: Basket }) {
   })
 
   function restore(list: SavedBasket) {
+    // Lista čuva količine. Ponudu i izvore cena tražimo ponovo pri otvaranju.
+    client.removeQueries({ queryKey: ['comparison', list.items] })
+    client.invalidateQueries({ queryKey: ['product'], refetchType: 'none' })
     basket.setItems(list.items)
     navigate('/korpa')
   }

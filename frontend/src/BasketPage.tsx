@@ -38,7 +38,7 @@ export function BasketPage({ basket }: { basket: Basket }) {
 
   if (items.length === 0) return <EmptyBasket />
 
-  const plan = comparison.data?.bestPlan
+  const plan = comparison.isError ? null : comparison.data?.bestPlan
   const byBarcode: Record<string, Product> = {}
   for (const { data } of products) {
     if (data) byBarcode[data.barcode] = data
